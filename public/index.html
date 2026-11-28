@@ -60,12 +60,10 @@ header{font:700 1.5rem Georgia,serif}
 
 #book.turning .book-leaf{animation:bladzijde 1.65s cubic-bezier(.4,.05,.25,1) both}
 @keyframes bladzijde{0%,12%{transform:rotateY(0deg)}50%{transform:rotateY(-80deg) rotateZ(-3deg)}88%,100%{transform:rotateY(-180deg)}}
-#book.turning + #scene + #story{animation:leesverder 1.65s both}
-@keyframes leesverder{0%,65%{opacity:0}100%{opacity:1}}
 #book.turning .leaf-face:first-child{box-shadow:inset -4px 0 7px #99733d42}
-@media(prefers-reduced-motion:reduce){#book.turning .book-leaf{animation:none;transform:rotateY(-180deg)}#book.turning + #scene + #story{animation:leesverder .25s both}}
+@media(prefers-reduced-motion:reduce){#book.turning .book-leaf{animation:none;transform:rotateY(-180deg)}}
 </style>
-<div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book" aria-hidden="true"><div class="book-page book-left"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
+<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book" aria-hidden="true"><div class="book-page book-left"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
 import {drawFlower} from "./drawing.mjs";
 let drawing = [];
@@ -83,7 +81,10 @@ const stages = [
  {title:'Pakjesradar aan!', story:'Gevonden! Kijk bij de schoenen bij de voordeur. Daar heeft Digipiet iets voor jullie verstopt.<br><br>Goed gespeurd, Dahlia en Timor!<br><strong>Groetjes van Digipiet ✦</strong>'}
 ];
 const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎨','✦'],['gift','🌸','✦']];
-const get = id => document.getElementById(id);
+// Prepare the selected puzzle offscreen, then insert the complete card in one operation.
+const template = document.getElementById('hunt');
+let root = document.importNode(template.content, true);
+const get = id => root.getElementById(id);
 const submit = get('form').querySelector('button');
 let step = 0;
 let navigation = 0;
@@ -226,4 +227,6 @@ get('form').addEventListener('submit', async event => {
  }
 });
 render();
-</script></html>
+template.replaceWith(root);
+root = document;
+</script></body></html>
