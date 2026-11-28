@@ -52,22 +52,14 @@ header{font:700 1.5rem Georgia,serif}
 .book-page,.leaf-face{position:absolute;inset:0 0 0 50%;display:grid;place-content:center;text-align:center;color:#742a42;background:linear-gradient(90deg,#d8bd8a,#fff1cb 13%,#fff5da 88%,#e8d3a6);border-radius:2px 7px 7px 2px}
 .book-left{inset:0 50% 0 0;border-radius:7px 2px 2px 7px;background:linear-gradient(90deg,#f4e2b7,#fff6dc 80%,#d6bd96)}
 .book-type{font-variant:small-caps;font-weight:bold;font-size:1.05rem}
-.book-leaf{position:absolute;inset:0 0 0 50%;transform-origin:left center;transform-style:preserve-3d}
-.leaf-face{inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.leaf-back{transform:rotateY(180deg);background:linear-gradient(90deg,#f8e7bc,#fff6df 77%,#dac39d)}
-.book-lines{width:68px;height:34px;background:repeating-linear-gradient(transparent 0 6px,#b5987566 6px 7px);transform:rotate(-2deg)}
 #book-names{font-weight:bold;line-height:1.2;font-size:1.15rem}
-
-#book .book-leaf{transform:none;transform-style:flat;z-index:2;pointer-events:none}
-#book .leaf-face{backface-visibility:visible;transform:none}
-#book .leaf-back{display:none}
-#book .book-leaf.verso .leaf-face:first-child{display:none}
-#book .book-leaf.verso .leaf-back{display:grid}
+.book-sheet{position:absolute;pointer-events:none;z-index:2;left:-24%;top:-64.2857%;width:148%;height:228.5714%}
 #book-replay{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:#6c3b37}
 #book-replay span{position:absolute;right:5px;bottom:3px;font:600 .7rem system-ui;background:#fff3cf;border-radius:4px;padding:1px 4px}
 </style>
-<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf" aria-hidden="true"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div><button type="button" id="book-replay" hidden aria-label="Bladzijde opnieuw omslaan"><span>↻ Opnieuw omslaan</span></button></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
+<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas><button type="button" id="book-replay" hidden aria-label="Bladzijde opnieuw omslaan"><span>↻ Opnieuw omslaan</span></button></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
+import {bookRenderer} from "./book.mjs";
 import {drawFlower} from "./drawing.mjs";
 let drawing = [];
 let flowerScore = 0;
@@ -134,7 +126,7 @@ function animate(index) {
  scene.dataset.effect = effect;
 }
 const book = get('book');
-const leaf = book.querySelector('.book-leaf');
+const drawBook = bookRenderer(book.querySelector('.book-sheet'));
 const replay = get('book-replay');
 let bookFrame;
 let bookObserver;
@@ -142,12 +134,11 @@ let bookObserver;
 function resetBook() {
  cancelAnimationFrame(bookFrame);
  bookObserver?.disconnect();
- leaf.classList.remove('verso');
- leaf.removeAttribute('style');
+ if (step < 2) drawBook(0);
 }
-function playBook() {
+function playBook(manual = false) {
  resetBook();
- const gentle = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if (!manual && matchMedia('(prefers-reduced-motion: reduce)').matches) { drawBook(1); return; }
  let elapsed = 0;
  let lastTime;
  function frame(time) {
@@ -156,27 +147,15 @@ function playBook() {
    } else {
      if (lastTime !== undefined) elapsed += Math.min(time - lastTime, 80);
      lastTime = time;
-     const t = Math.max(0, Math.min(1, (elapsed - 400) / (gentle ? 600 : 2300)));
-     const angle = Math.PI * t;
-     const back = t >= 0.5;
-     leaf.classList.toggle('verso', back);
-     // Narrow the sheet to its spine, then unfold its reverse on the left.
-     // The text on both faces stays readable without 3D backface compositing.
-     const width = gentle ? 1 : Math.max(.014, Math.abs(Math.cos(angle)));
-     leaf.style.left = back ? (50 - 50 * width) + '%' : '50%';
-     leaf.style.right = 'auto';
-     leaf.style.width = 50 * width + '%';
-     leaf.style.overflow = 'hidden';
-     leaf.style.transform = gentle ? '' : 'skewY(' + (-7 * Math.sin(angle)) + 'deg)';
-     leaf.style.boxShadow = '0 3px ' + (14 * Math.sin(angle)) + 'px rgba(71,39,23,' + (.45 * Math.sin(angle)) + ')';
-     if (gentle) leaf.style.opacity = String(Math.abs(Math.cos(angle)));
+     const t = Math.max(0, Math.min(1, (elapsed - 350) / 2400));
+     drawBook(t*t*(3-2*t));
      if (t === 1) return;
    }
    bookFrame = requestAnimationFrame(frame);
  }
  bookFrame = requestAnimationFrame(frame);
 }
-replay.addEventListener('click', playBook);
+replay.addEventListener('click', () => playBook(true));
 function queueBook() {
  if (!('IntersectionObserver' in window)) { playBook(); return; }
  bookObserver = new IntersectionObserver(entries => {
