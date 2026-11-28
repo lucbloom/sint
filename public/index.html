@@ -129,16 +129,15 @@ const book = get('book');
 const drawBook = bookRenderer(book.querySelector('.book-sheet'));
 const replay = get('book-replay');
 let bookFrame;
-let bookObserver;
+
 
 function resetBook() {
  cancelAnimationFrame(bookFrame);
- bookObserver?.disconnect();
  if (step < 2) drawBook(0);
 }
-function playBook(manual = false) {
+function playBook() {
  resetBook();
- if (!manual && matchMedia('(prefers-reduced-motion: reduce)').matches) { drawBook(1); return; }
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
  let elapsed = 0;
  let lastTime;
  function frame(time) {
@@ -147,7 +146,7 @@ function playBook(manual = false) {
    } else {
      if (lastTime !== undefined) elapsed += Math.min(time - lastTime, 80);
      lastTime = time;
-     const t = Math.max(0, Math.min(1, (elapsed - 350) / 2400));
+     const t = Math.max(0, Math.min(1, (elapsed - 350) / (reduced ? 1000 : 2400)));
      drawBook(t*t*(3-2*t));
      if (t === 1) return;
    }
@@ -155,21 +154,17 @@ function playBook(manual = false) {
  }
  bookFrame = requestAnimationFrame(frame);
 }
-replay.addEventListener('click', () => playBook(true));
-function queueBook() {
- if (!('IntersectionObserver' in window)) { playBook(); return; }
- bookObserver = new IntersectionObserver(entries => {
-   if (step === 1 && entries.some(entry => entry.isIntersecting)) playBook();
- }, {threshold:0.45});
- bookObserver.observe(book);
-}
+replay.addEventListener('click', playBook);
+window.addEventListener('pageshow', event => {
+ if (event.persisted && step === 1) playBook();
+});
 function render() {
  resetBook();
  book.hidden = step > 1;
  replay.hidden = step !== 1;
  get('book-names').innerHTML = step === 1 ? 'Dahlia<br>&amp; Timor' : '';
  get('scene').hidden = step < 2;
- if (step === 1) queueBook();
+ if (step === 1 && book.isConnected) playBook();
  else if (step >= 2) animate(step - 1);
  const stage = stages[step];
  get('title').textContent = stage.title;
@@ -258,4 +253,5 @@ get('form').addEventListener('submit', async event => {
 render();
 template.replaceWith(root);
 root = document;
+if (step === 1) playBook();
 </script></body></html>
