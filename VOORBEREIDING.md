@@ -11,7 +11,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 > Timor, houd jij de gevonden briefjes bij? Open je gouden briefje zodra de radar erom vraagt.
 >
 > Ga naar **sinterklaasje.vercel.app**.
-> Jullie eerste wachtwoord is **Leukerhof**.
+> Beantwoord daar mijn eerste vraag om de radar te starten.
 >
 > Pepernotengroetjes,
 > Digipiet ✦
@@ -25,6 +25,6 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 ## Spelverloop
 
-Start met **Leukerhof**. Na **VEST** vinden ze Timors code **27**.
+Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na **VEST** vinden ze Timors code **27**.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **KAD**
 en voeren **DAK** in. Vanaf 80% bij de bloem opent de pakjesradar.

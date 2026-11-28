@@ -56,7 +56,7 @@ let sending = false;
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const secret = 'XGQMYJVPULSNOKZCWHAREBDTIF';
 const stages = [
- {title:'De verdwenen pakjes', story:'Dahlia en Timor, help! Mijn pakjesradar is op slot. Dahlia kraakt de codes. Timor is kaartlezer en houdt de gevonden briefjes bij. Houd de gouden briefjes bij de hand.', label:'Wachtwoord van het briefje', hint:'De startcode staat op Digipiets eerste briefje.'},
+ {title:'De verdwenen pakjes', story:'Dahlia en Timor, help! Mijn pakjesradar is op slot. Dahlia kraakt de codes. Timor is kaartlezer en houdt de gevonden briefjes bij. Houd de gouden briefjes bij de hand.', label:'In welke straat woon je?', hint:'Denk aan het straatnaambordje bij jullie huis. Alleen de straatnaam is genoeg.'},
  {title:'Het letterslot', story:'Dahlia, open jouw gouden briefje! Er staan vier geheime letters op. Zoek elke letter rechts van het pijltje. Lees bij elke letter de gewone letter links. A wordt bijvoorbeeld X, dus als op je briefje X staat, lees je A.', key:true, label:'Welk woord krijg je?', hint:'Lees de vier letters op jouw gouden briefje van links naar rechts.'},
  {title:'Het rijmraadsel', story:'Timor, mijn typemachine heeft een raadsel voor jou. Lees het hardop!<br><br>Ik brom maar zacht en houd de melk koud.<br>Raad eens waar mijn briefje zich schuilhoudt?<br><br>Zoek samen jouw gouden briefje en voer de code in.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Zoek aan de buitenkant van de plek waar de melk koud blijft.'},
  {title:'De formulefontein', story:'In de kluis staat een betoverde fontein! Volg de kleuren van boven naar beneden. Welk getal komt er uit bij het witte vak met 8?', fountain:true, label:'Het antwoord bij 8', numeric:true, hint:'Begin bij blauw. Wat zou de fontein met 2 kunnen doen om er 3 van te maken? Probeer hetzelfde bij rood en groen.'},
@@ -118,7 +118,8 @@ function render() {
  const field = get('answer');
  field.disabled = field.hidden = get('label').hidden = !!stage.flower;
  submit.disabled = false;
- submit.textContent = stage.flower ? 'Open de pakjesradar' : 'Controleer mijn code';
+ get('answer').setAttribute('autocapitalize', step === 0 ? 'words' : 'characters');
+ submit.textContent = step === 0 ? 'Controleer mijn antwoord' : stage.flower ? 'Open de pakjesradar' : 'Controleer mijn code';
  if (stage.flower) {
    const pad = document.createElement('div');
    pad.className = 'flower';
