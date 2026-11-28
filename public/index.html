@@ -157,7 +157,7 @@ window.addEventListener('pageshow', event => {
 function render() {
  resetBook();
  book.hidden = step > 1;
- get('book-names').innerHTML = step === 1 ? 'Dahlia<br>&amp; Timor' : '';
+ get('book-names').innerHTML = step === 1 ? 'Dahlia<br>&amp;<br>Timor' : '';
  get('scene').hidden = step < 2;
  if (step === 1 && book.isConnected) playBook();
  else if (step >= 2) animate(step - 1);
