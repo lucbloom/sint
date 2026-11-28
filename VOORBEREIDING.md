@@ -5,10 +5,9 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 ## Startbriefje
 
-> Lieve Dahlia en Timor,
+> Beste speurneuzen,
 >
-> Mijn pakjesradar zit op slot! Dahlia, wil jij de codes kraken?
-> Timor, houd jij de gevonden briefjes bij? Open je gouden briefje zodra de radar erom vraagt.
+> Mijn pakjesradar zit op slot! Willen jullie me helpen? Houd het gouden briefje nog even dicht.
 >
 > Ga naar **sinterklaasje.vercel.app**.
 > Beantwoord daar mijn eerste vraag om de radar te starten.
