@@ -1,0 +1,149 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Digipiet en de verdwenen pakjes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#3e346c,#17132e 65%);color:#30223e;font:1.1rem/1.5 system-ui,sans-serif}main{width:min(100%,550px);background:#fff1d5;padding:clamp(20px,5vw,40px);border:3px solid #eac471;border-radius:28px;box-shadow:0 12px 0 #0d0b20,0 0 65px #ebbd6d33}header{display:flex;align-items:center;gap:12px;color:#75353b;font-weight:800}.seal{display:grid;place-items:center;width:54px;height:54px;background:#a52942;border-radius:50%;box-shadow:inset 0 0 0 4px #db6573;color:white;font-size:30px}h1{font:700 clamp(2.15rem,8vw,3.55rem)/.98 Georgia,serif;margin:22px 0 15px;color:#711e37}p{margin:.7em 0}#progress{margin-left:auto;font-size:.85rem}form{margin:18px 0 0}label{display:block;font-weight:750;margin-bottom:6px}input,button{font:inherit;border-radius:12px;padding:11px 14px;width:100%}input{border:2px solid #a99084;background:#fffdf6;color:inherit}button{margin-top:9px;border:0;background:#8c2145;color:white;font-weight:800;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #5943ba;outline-offset:3px}details{margin-top:10px}summary{cursor:pointer;color:#6e3153;font-weight:650}.key{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font:700 .85rem monospace}.key span{padding:4px;background:#f2dcb9;border-radius:4px}#feedback{color:#812438}#feedback:empty{display:none}footer{margin-top:25px;text-align:center;color:#ffdb83;letter-spacing:1em}progress{display:block;width:100%;height:8px;accent-color:#a52942;margin-top:15px}
+
+#scene{position:relative;height:98px;margin-top:14px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#302246;color:#ffe39f}
+#scene[hidden]{display:none}.prop,.action{grid-area:1/1;font-size:3rem;display:block;line-height:1}.action{font-size:1.8rem}
+[data-effect=satellite] .prop{animation:dish 1.3s ease both}[data-effect=satellite] .action{animation:signal 1.3s ease both}
+[data-effect=typing] .prop{animation:type .26s ease 5}[data-effect=typing] .action{animation:paper 1.35s ease both}
+[data-effect=safe] .prop{width:75px;height:72px;border:5px solid #a798b2;border-radius:9px;background:#6f5c7b;transform-origin:left;animation:door 1.35s ease both}[data-effect=safe] .action{color:#eee1f1;animation:wheel 1.35s ease both}
+[data-effect=gift] .prop{animation:gift 1.35s ease both}[data-effect=gift] .action{animation:spark 1.35s ease both}
+@keyframes dish{0%{transform:rotate(-30deg) scale(.7)}60%,100%{transform:rotate(12deg) translateX(-28px)}}
+@keyframes signal{0%,35%{opacity:0;transform:translate(0,0)}60%{opacity:1}100%{opacity:0;transform:translate(115px,-35px)}}
+@keyframes type{50%{transform:translateY(3px) rotate(3deg)}}
+@keyframes paper{0%{opacity:0;transform:translateY(12px) scale(.3)}40%{opacity:1;transform:translateY(-20px) scale(.75)}100%{opacity:0;transform:translate(100px,-50px) rotate(25deg)}}
+@keyframes door{0%,45%{transform:none}85%,100%{transform:perspective(200px) rotateY(-72deg)}}
+@keyframes wheel{0%{transform:rotate(0)}45%{opacity:1;transform:rotate(290deg)}75%,100%{opacity:0;transform:translateX(-32px) rotate(325deg)}}
+@keyframes gift{0%{transform:scale(.4)}55%{transform:scale(1.3) rotate(-10deg)}75%{transform:scale(.9) rotate(5deg)}100%{transform:none}}
+@keyframes spark{0%,35%{opacity:0;transform:scale(.3)}65%{opacity:1}100%{opacity:0;transform:scale(2.6) translateY(-15px)}}
+[data-effect=splash] .prop{animation:gift 1.35s ease both}
+[data-effect=splash] .action{animation:spark 1.35s ease both}
+.fountain{margin:20px 0 12px;padding:12px 10px 14px;border-radius:18px;background:radial-gradient(ellipse at center,#434e80,#211933 77%);color:#fff5e4}
+.fountain h2{font-size:.8rem;letter-spacing:.06em;margin:0 0 6px;text-align:center}
+.fountain h2:last-of-type{margin:8px 0 0}
+.streams{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stream{display:grid;grid-template-rows:auto 134px auto;justify-items:center;color:var(--stream);position:relative}
+.stream output,.stream b{width:100%;max-width:64px;padding:5px 0;border:2px solid currentColor;border-radius:9px;background:var(--tile);font-weight:800}
+.stream i{width:21px;height:100%;border:2px dashed currentColor;border-width:0 0 0 3px;border-radius:58% 0 0 42%;transform:rotate(var(--tilt));opacity:.8}
+.stream:nth-child(even) i{border-width:0 3px 0 0;border-radius:0 58% 42% 0}
+.stream:nth-child(1){--stream:#9dddff;--tile:#173a65;--tilt:-14deg}
+.stream:nth-child(2){--stream:#ffadbd;--tile:#702743;--tilt:-7deg}
+.stream:nth-child(3){--stream:#adf4c8;--tile:#24533e;--tilt:7deg}
+.stream:nth-child(4){--stream:#fff;--tile:#514762;--tilt:14deg}
+.stream:nth-child(4) b,.stream:nth-child(4) output{background:#fff;color:#2e2041;border-color:#fff}
+.fountain-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;white-space:nowrap}
+.fountain-core span:first-child{font-size:3.1rem;line-height:1;filter:drop-shadow(0 0 10px #84caff)}
+button:disabled{opacity:.65;cursor:wait}
+@media(prefers-reduced-motion:reduce){#scene *{animation:none!important}}
+</style>
+<div><main><header><span class="seal" aria-hidden="true">✦</span> Digipiet <span id="progress"></span></header><progress id="meter" max="5" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
+<script>
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const secret = 'XGQMYJVPULSNOKZCWHAREBDTIF';
+const stages = [
+ {title:'De verdwenen pakjes', story:'Dahlia en Timor, help! Mijn pakjesradar is op slot. Dahlia kraakt de codes. Timor is kaartlezer en houdt de gevonden briefjes bij. Houd allebei je inbox in de gaten.', label:'Wachtwoord van het briefje', hint:'De startcode staat op Digipiets eerste briefje.'},
+ {title:'Het letterslot', story:'Mijn satelliet heeft Dahlia vier geheime letters gemaild. Zoek die letters rechts van het pijltje. Lees bij elke letter de gewone letter links. A wordt bijvoorbeeld X, dus als in de mail X staat, lees je A.', key:true, label:'Welk woord krijg je?', hint:'Open de mail van Digipiet en lees de vier letters van links naar rechts. Kijk ook in Spam als je de mail nog niet ziet.'},
+ {title:'Het rijmraadsel', story:'Mijn typemachine heeft Timor een rijmraadsel gemaild. Timor, lees het raadsel hardop. Dahlia, zoek samen met Timor het briefje en typ het getal dat erop staat.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Bekijk samen Timors inbox. Zoek de plek die in het rijm wordt beschreven.'},
+ {title:'De formulefontein', story:'In de kluis staat een betoverde fontein! Volg de kleuren van boven naar beneden. Welk getal komt er uit bij het witte vak met 8?', fountain:true, label:'Het antwoord bij 8', numeric:true, hint:'Begin bij blauw. Wat zou de fontein met 2 kunnen doen om er 3 van te maken? Probeer hetzelfde bij rood en groen.'},
+ {title:'De omgekeerde code', story:'De fontein spat van plezier! Zoek waar je na het douchen iets zachts pakt om je af te drogen. Daar heeft Digipiet een woord achterstevoren opgeschreven. Timor leest het van rechts naar links. Dahlia typt het gewone woord.', label:'Het omgedraaide woord', hint:'Begin helemaal rechts en ga letter voor letter naar links. Zoek het briefje bij de handdoeken.'},
+ {title:'Pakjesradar aan!', story:'Gevonden! Kijk bij de schoenen bij de voordeur. Daar heeft Digipiet iets voor jullie verstopt.<br><br>Goed gespeurd, Dahlia en Timor!<br><strong>Groetjes van Digipiet ✦</strong>'}
+];
+const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎁','✦']];
+const get = id => document.getElementById(id);
+const submit = get('form').querySelector('button');
+let step = 0;
+let token = '';
+try {
+ const saved = JSON.parse(sessionStorage.getItem('digipiet-v2'));
+ if (saved && Number.isInteger(saved.step) && stages[saved.step] && typeof saved.token === 'string') {
+   ({step, token} = saved);
+ }
+} catch {}
+function animate(index) {
+ const scene = get('scene');
+ const [effect, prop, action] = effects[index];
+ scene.hidden = false;
+ scene.removeAttribute('data-effect');
+ scene.querySelector('.prop').textContent = prop;
+ scene.querySelector('.action').textContent = action;
+ void scene.offsetWidth;
+ scene.dataset.effect = effect;
+}
+function render() {
+ const stage = stages[step];
+ get('title').textContent = stage.title;
+ get('progress').textContent = stage.label ? 'Slot ' + (step + 1) + ' van 5' : '5 van 5 open';
+ get('meter').value = step;
+ get('story').innerHTML = '<p>' + stage.story + '</p>';
+ if (stage.key) {
+   const key = document.createElement('div');
+   key.className = 'key';
+   for (const [i,letter] of Array.from(alphabet).entries()) {
+     const pair = document.createElement('span');
+     pair.textContent = letter + '→' + secret[i];
+     key.append(pair);
+   }
+   get('story').append(key);
+ }
+ if (stage.fountain) {
+   get('story').insertAdjacentHTML('beforeend', `
+     <section class="fountain" aria-label="De formulefontein">
+       <h2>Voorbeelden en vraag</h2>
+       <div class="streams">
+         <div class="stream" aria-label="Blauw: 2 wordt 3"><b>2</b><i aria-hidden="true"></i><output>3</output></div>
+         <div class="stream" aria-label="Rood: 5 wordt 9"><b>5</b><i aria-hidden="true"></i><output>9</output></div>
+         <div class="stream" aria-label="Groen: 100 wordt 199"><b>100</b><i aria-hidden="true"></i><output>199</output></div>
+         <div class="stream" aria-label="Wit: 8 wordt welk getal?"><b>8</b><i aria-hidden="true"></i><output>?</output></div>
+         <div class="fountain-core"><span aria-hidden="true">⛲</span></div>
+       </div>
+       <h2>Antwoorden</h2>
+     </section>`);
+ }
+ get('form').hidden = get('hint').hidden = !stage.label;
+ get('label').textContent = stage.label || '';
+ get('hinttext').textContent = stage.hint || '';
+ get('hint').open = false;
+ get('answer').value = '';
+ get('answer').inputMode = stage.numeric ? 'numeric' : 'text';
+ get('feedback').textContent = '';
+}
+get('form').addEventListener('submit', async event => {
+ event.preventDefault();
+ if (submit.disabled) return;
+ const answer = get('answer');
+ submit.disabled = true;
+ get('feedback').textContent = 'Digipiet controleert het slot…';
+ try {
+   const response = await fetch('/api/slot', {
+     method: 'POST',
+     headers: {'Content-Type': 'application/json'},
+     body: JSON.stringify({step, token, answer: answer.value}),
+     signal: AbortSignal.timeout(15000)
+   });
+   const result = await response.json();
+   if (response.status === 403) {
+     step = 0;
+     token = '';
+     try { sessionStorage.removeItem('digipiet-v2'); } catch {}
+     get('scene').hidden = true;
+     render();
+     get('title').focus();
+   }
+   if (!response.ok) {
+     get('feedback').textContent = result.error;
+     if (response.status === 422) answer.select();
+     return;
+   }
+   animate(step);
+   ({step, token} = result);
+   try { sessionStorage.setItem('digipiet-v2', JSON.stringify({step, token})); } catch {}
+   render();
+   get('title').focus();
+ } catch {
+   get('feedback').textContent = 'De radar krijgt even geen verbinding. Probeer het zo nog eens.';
+ } finally {
+   submit.disabled = false;
+ }
+});
+render();
+</script></html>
