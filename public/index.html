@@ -36,8 +36,18 @@
 button:disabled{opacity:.65;cursor:wait}
 @media(prefers-reduced-motion:reduce){#scene *{animation:none!important}}
 .flower canvas{display:block;width:min(100%,320px);aspect-ratio:1;margin:auto;background:#fffaf0;border-radius:18px;touch-action:none;cursor:crosshair}.flower p{text-align:center;font-weight:700}.flower button{background:#65546b}
+
+body{position:relative;isolation:isolate;padding:24px 16px 24px 34px}
+body::before,body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+body::before{background:url("/art/strooigoed.webp") repeat;background-size:295px 245px;opacity:.53}
+body::after{left:3px;width:29px;background:url("/art/staf.webp") repeat-y left top/29px 142px}
+body>div{width:min(100%,550px);min-width:0}
+header .mijter{width:53px;height:60px;object-fit:contain;transform:rotate(-8deg);filter:drop-shadow(1px 3px 1px #71213928)}
+header{font:700 1.5rem Georgia,serif}
+#progress{font:700 .85rem system-ui,sans-serif}
+@media(min-width:720px){body::after{left:max(20px,calc(50% - 330px));width:31px;background-size:31px 142px}body{padding:28px}}
 </style>
-<div><main><header><span class="seal" aria-hidden="true">✦</span> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
+<div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
 <script type="module">
 import {drawFlower} from "./drawing.mjs";
 let drawing = [];
