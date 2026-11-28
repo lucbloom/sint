@@ -58,12 +58,15 @@ header{font:700 1.5rem Georgia,serif}
 .book-lines{width:68px;height:34px;background:repeating-linear-gradient(transparent 0 6px,#b5987566 6px 7px);transform:rotate(-2deg)}
 #book-names{font-weight:bold;line-height:1.2;font-size:1.15rem}
 
-#book.turning .book-leaf{animation:bladzijde 1.65s cubic-bezier(.4,.05,.25,1) both}
-@keyframes bladzijde{0%,12%{transform:rotateY(0deg)}50%{transform:rotateY(-80deg) rotateZ(-3deg)}88%,100%{transform:rotateY(-180deg)}}
-#book.turning .leaf-face:first-child{box-shadow:inset -4px 0 7px #99733d42}
-@media(prefers-reduced-motion:reduce){#book.turning .book-leaf{animation:none;transform:rotateY(-180deg)}}
+#book .book-leaf{transform:none;transform-style:flat;z-index:2;pointer-events:none}
+#book .leaf-face{backface-visibility:visible;transform:none}
+#book .leaf-back{display:none}
+#book .book-leaf.verso .leaf-face:first-child{display:none}
+#book .book-leaf.verso .leaf-back{display:grid}
+#book-replay{position:absolute;inset:0;z-index:3;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;color:#6c3b37}
+#book-replay span{position:absolute;right:5px;bottom:3px;font:600 .7rem system-ui;background:#fff3cf;border-radius:4px;padding:1px 4px}
 </style>
-<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book" aria-hidden="true"><div class="book-page book-left"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
+<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf" aria-hidden="true"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div><button type="button" id="book-replay" hidden aria-label="Bladzijde opnieuw omslaan"><span>↻ Opnieuw omslaan</span></button></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
 import {drawFlower} from "./drawing.mjs";
 let drawing = [];
@@ -130,18 +133,65 @@ function animate(index) {
  void scene.offsetWidth;
  scene.dataset.effect = effect;
 }
+const book = get('book');
+const leaf = book.querySelector('.book-leaf');
+const replay = get('book-replay');
+let bookFrame;
+let bookObserver;
+
+function resetBook() {
+ cancelAnimationFrame(bookFrame);
+ bookObserver?.disconnect();
+ leaf.classList.remove('verso');
+ leaf.removeAttribute('style');
+}
+function playBook() {
+ resetBook();
+ const gentle = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let elapsed = 0;
+ let lastTime;
+ function frame(time) {
+   if (document.hidden) {
+     lastTime = undefined;
+   } else {
+     if (lastTime !== undefined) elapsed += Math.min(time - lastTime, 80);
+     lastTime = time;
+     const t = Math.max(0, Math.min(1, (elapsed - 400) / (gentle ? 600 : 2300)));
+     const angle = Math.PI * t;
+     const back = t >= 0.5;
+     leaf.classList.toggle('verso', back);
+     // Narrow the sheet to its spine, then unfold its reverse on the left.
+     // The text on both faces stays readable without 3D backface compositing.
+     const width = gentle ? 1 : Math.max(.014, Math.abs(Math.cos(angle)));
+     leaf.style.left = back ? (50 - 50 * width) + '%' : '50%';
+     leaf.style.right = 'auto';
+     leaf.style.width = 50 * width + '%';
+     leaf.style.overflow = 'hidden';
+     leaf.style.transform = gentle ? '' : 'skewY(' + (-7 * Math.sin(angle)) + 'deg)';
+     leaf.style.boxShadow = '0 3px ' + (14 * Math.sin(angle)) + 'px rgba(71,39,23,' + (.45 * Math.sin(angle)) + ')';
+     if (gentle) leaf.style.opacity = String(Math.abs(Math.cos(angle)));
+     if (t === 1) return;
+   }
+   bookFrame = requestAnimationFrame(frame);
+ }
+ bookFrame = requestAnimationFrame(frame);
+}
+replay.addEventListener('click', playBook);
+function queueBook() {
+ if (!('IntersectionObserver' in window)) { playBook(); return; }
+ bookObserver = new IntersectionObserver(entries => {
+   if (step === 1 && entries.some(entry => entry.isIntersecting)) playBook();
+ }, {threshold:0.45});
+ bookObserver.observe(book);
+}
 function render() {
- const book = get('book');
+ resetBook();
  book.hidden = step > 1;
- book.classList.remove('turning');
+ replay.hidden = step !== 1;
  get('book-names').innerHTML = step === 1 ? 'Dahlia<br>&amp; Timor' : '';
  get('scene').hidden = step < 2;
- if (step === 1) {
-   void book.offsetWidth;
-   book.classList.add('turning');
- } else if (step >= 2) {
-   animate(step - 1);
- }
+ if (step === 1) queueBook();
+ else if (step >= 2) animate(step - 1);
  const stage = stages[step];
  get('title').textContent = stage.title;
  get('progress').textContent = stage.label ? 'Slot ' + (step + 1) + ' van 6' : '6 van 6 open';
