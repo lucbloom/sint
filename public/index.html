@@ -79,6 +79,22 @@ const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe
 const get = id => document.getElementById(id);
 const submit = get('form').querySelector('button');
 let step = 0;
+let navigation = 0;
+function addressStep() {
+ const page = new URL(location.href).searchParams.get('p');
+ if (page === null) return null;
+ const number = Number(page);
+ return /^\d+$/.test(page) && number >= 1 && number <= stages.length ? number - 1 : 0;
+}
+function recordStep(method) {
+ const url = new URL(location.href);
+ url.searchParams.set('p', String(step + 1));
+ history[method](null, '', url);
+ rememberStep();
+}
+function rememberStep() {
+ try { sessionStorage.setItem('digipiet-v2', JSON.stringify({step})); } catch {}
+}
 
 try {
  const saved = JSON.parse(sessionStorage.getItem('digipiet-v2'));
@@ -86,6 +102,19 @@ try {
    step = saved.step;
  }
 } catch {}
+step = addressStep() ?? step;
+recordStep('replaceState');
+window.addEventListener('popstate', () => {
+ navigation++;
+ sending = false;
+ step = addressStep() ?? 0;
+ rememberStep();
+ const leaf = get('book').querySelector('.book-leaf');
+ for (const animation of leaf.getAnimations?.() ?? []) animation.cancel();
+ get('scene').hidden = true;
+ render();
+ get('title').focus({preventScroll:true});
+});
 function animate(index) {
  const scene = get('scene');
  const [effect, prop, action] = effects[index];
@@ -108,7 +137,7 @@ async function turnBookPage() {
    ], {duration:1250, easing:'ease-in-out'});
    try { await turn.finished; } catch {}
  }
- leaf.style.transform = 'rotateY(-180deg)';
+
 }
 function render() {
  const book = get('book');
@@ -168,6 +197,7 @@ function render() {
 get('form').addEventListener('submit', async event => {
  event.preventDefault();
  if (submit.disabled || sending) return;
+ const visit = navigation;
  sending = true;
  const answer = get('answer');
  submit.disabled = true;
@@ -180,14 +210,7 @@ get('form').addEventListener('submit', async event => {
      signal: AbortSignal.timeout(15000)
    });
    const result = await response.json();
-   if (response.status === 403) {
-     step = 0;
-
-     try { sessionStorage.removeItem('digipiet-v2'); } catch {}
-     get('scene').hidden = true;
-     render();
-     get('title').focus();
-   }
+   if (visit !== navigation) return;
    if (!response.ok) {
      get('feedback').textContent = result.error;
      if (response.status === 422) answer.select();
@@ -195,15 +218,19 @@ get('form').addEventListener('submit', async event => {
    }
    if (step === 0) await turnBookPage();
    else animate(step);
+   if (visit !== navigation) return;
    step = result.step;
-   try { sessionStorage.setItem('digipiet-v2', JSON.stringify({step})); } catch {}
+   recordStep('pushState');
    render();
    get('title').focus();
  } catch {
+   if (visit !== navigation) return;
    get('feedback').textContent = 'De radar krijgt even geen verbinding. Probeer het zo nog eens.';
  } finally {
-   sending = false;
-   submit.disabled = !!stages[step].flower && flowerScore < 80;
+   if (visit === navigation) {
+     sending = false;
+     submit.disabled = !!stages[step].flower && flowerScore < 80;
+   }
  }
 });
 render();
