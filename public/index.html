@@ -35,9 +35,14 @@
 .fountain-core span:first-child{font-size:3.1rem;line-height:1;filter:drop-shadow(0 0 10px #84caff)}
 button:disabled{opacity:.65;cursor:wait}
 @media(prefers-reduced-motion:reduce){#scene *{animation:none!important}}
+.flower canvas{display:block;width:min(100%,320px);aspect-ratio:1;margin:auto;background:#fffaf0;border-radius:18px;touch-action:none;cursor:crosshair}.flower p{text-align:center;font-weight:700}.flower button{background:#65546b}
 </style>
-<div><main><header><span class="seal" aria-hidden="true">✦</span> Digipiet <span id="progress"></span></header><progress id="meter" max="5" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
-<script>
+<div><main><header><span class="seal" aria-hidden="true">✦</span> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
+<script type="module">
+import {drawFlower} from "./drawing.mjs";
+let drawing = [];
+let flowerScore = 0;
+let sending = false;
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const secret = 'XGQMYJVPULSNOKZCWHAREBDTIF';
 const stages = [
@@ -46,9 +51,10 @@ const stages = [
  {title:'Het rijmraadsel', story:'Mijn typemachine heeft Timor een rijmraadsel gemaild. Timor, lees het raadsel hardop. Dahlia, zoek samen met Timor het briefje en typ het getal dat erop staat.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Bekijk samen Timors inbox. Zoek de plek die in het rijm wordt beschreven.'},
  {title:'De formulefontein', story:'In de kluis staat een betoverde fontein! Volg de kleuren van boven naar beneden. Welk getal komt er uit bij het witte vak met 8?', fountain:true, label:'Het antwoord bij 8', numeric:true, hint:'Begin bij blauw. Wat zou de fontein met 2 kunnen doen om er 3 van te maken? Probeer hetzelfde bij rood en groen.'},
  {title:'De omgekeerde code', story:'De fontein spat van plezier! Zoek waar je na het douchen iets zachts pakt om je af te drogen. Daar heeft Digipiet een woord achterstevoren opgeschreven. Timor leest het van rechts naar links. Dahlia typt het gewone woord.', label:'Het omgedraaide woord', hint:'Begin helemaal rechts en ga letter voor letter naar links. Zoek het briefje bij de handdoeken.'},
+ {title:'Het bloemenstempel', story:'De pakjesradar mist zijn laatste stempel. Trek het grijze bloempje over met je vinger of muis. Bij 80% mag je door!', flower:true, label:'Bloemenstempel', hint:'Je mag je vinger optillen en bij een ander blaadje verder tekenen.'},
  {title:'Pakjesradar aan!', story:'Gevonden! Kijk bij de schoenen bij de voordeur. Daar heeft Digipiet iets voor jullie verstopt.<br><br>Goed gespeurd, Dahlia en Timor!<br><strong>Groetjes van Digipiet ✦</strong>'}
 ];
-const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎁','✦']];
+const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎨','✦'],['gift','🌸','✦']];
 const get = id => document.getElementById(id);
 const submit = get('form').querySelector('button');
 let step = 0;
@@ -72,7 +78,7 @@ function animate(index) {
 function render() {
  const stage = stages[step];
  get('title').textContent = stage.title;
- get('progress').textContent = stage.label ? 'Slot ' + (step + 1) + ' van 5' : '5 van 5 open';
+ get('progress').textContent = stage.label ? 'Slot ' + (step + 1) + ' van 6' : '6 van 6 open';
  get('meter').value = step;
  get('story').innerHTML = '<p>' + stage.story + '</p>';
  if (stage.key) {
@@ -99,6 +105,16 @@ function render() {
        <h2>Antwoorden</h2>
      </section>`);
  }
+ const field = get('answer');
+ field.disabled = field.hidden = get('label').hidden = !!stage.flower;
+ submit.disabled = false;
+ submit.textContent = stage.flower ? 'Open de pakjesradar' : 'Controleer mijn code';
+ if (stage.flower) {
+   const pad = document.createElement('div');
+   pad.className = 'flower';
+   get('story').append(pad);
+   drawFlower(pad, (score, cells) => { drawing = cells; flowerScore = score; submit.disabled = sending || score < 80; });
+ }
  get('form').hidden = get('hint').hidden = !stage.label;
  get('label').textContent = stage.label || '';
  get('hinttext').textContent = stage.hint || '';
@@ -109,7 +125,8 @@ function render() {
 }
 get('form').addEventListener('submit', async event => {
  event.preventDefault();
- if (submit.disabled) return;
+ if (submit.disabled || sending) return;
+ sending = true;
  const answer = get('answer');
  submit.disabled = true;
  get('feedback').textContent = 'Digipiet controleert het slot…';
@@ -117,7 +134,7 @@ get('form').addEventListener('submit', async event => {
    const response = await fetch('/api/slot', {
      method: 'POST',
      headers: {'Content-Type': 'application/json'},
-     body: JSON.stringify({step, token, answer: answer.value}),
+     body: JSON.stringify(stages[step].flower ? {step, token, drawing} : {step, token, answer: answer.value}),
      signal: AbortSignal.timeout(15000)
    });
    const result = await response.json();
@@ -142,7 +159,8 @@ get('form').addEventListener('submit', async event => {
  } catch {
    get('feedback').textContent = 'De radar krijgt even geen verbinding. Probeer het zo nog eens.';
  } finally {
-   submit.disabled = false;
+   sending = false;
+   submit.disabled = !!stages[step].flower && flowerScore < 80;
  }
 });
 render();

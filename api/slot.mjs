@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+import { accuracy } from '../public/flower.mjs';
+
 const messages = [
   {
     recipient: 'DAHLIA_EMAIL',
@@ -26,24 +28,25 @@ function reply(body, status = 200) {
 export default {
   async fetch(request) {
     if (request.method !== 'POST') return reply({ error: 'Gebruik het formulier.' }, 405);
-    const { DIGIPIET_START_CODE, RESEND_API_KEY, DIGIPIET_FROM, DAHLIA_EMAIL, TIMOR_EMAIL } = process.env;
-    const start = DIGIPIET_START_CODE?.trim().toUpperCase();
-    if (!start || start.length < 12 || !RESEND_API_KEY || !DIGIPIET_FROM || !DAHLIA_EMAIL || !TIMOR_EMAIL) {
+    const { RESEND_API_KEY, DIGIPIET_FROM, DAHLIA_EMAIL, TIMOR_EMAIL } = process.env;
+    const start = 'Leukerhof';
+    if (!RESEND_API_KEY || !DIGIPIET_FROM || !DAHLIA_EMAIL || !TIMOR_EMAIL) {
       return reply({ error: 'De pakjescentrale staat nog uit. Vraag de grote helper om hulp.' }, 503);
     }
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'Het bericht is onleesbaar.' }, 400); }
     const { step, answer, token } = body ?? {};
-    const answers = [start, 'VEST', '27', '15', 'DAK'];
+    const answers = [start.toUpperCase(), 'VEST', '27', '15', 'DAK'];
     const normalize = value => value.trim().toUpperCase();
     const signature = stage => createHmac('sha256', RESEND_API_KEY).update('digipiet-v2:' + start + ':' + stage).digest('hex');
-    if (!Number.isInteger(step) || !answers[step] || typeof answer !== 'string' || answer.length > 100) {
+    if (!Number.isInteger(step) || step < 0 || step > answers.length || (step < answers.length && (typeof answer !== 'string' || answer.length > 100))) {
       return reply({ error: 'Dit slot bestaat niet.' }, 400);
     }
     if (step && (typeof token !== 'string' || !same(token, signature(step)))) {
       return reply({ error: 'De radar is zijn plek kwijt. Open de speurtocht opnieuw.' }, 403);
     }
-    if (!same(normalize(answer), answers[step])) {
+    if (step === answers.length && accuracy(body.drawing) < 80) return reply({error:'Trek nog iets meer van de bloem over.'}, 422);
+    if (step < answers.length && !same(normalize(answer), answers[step])) {
       return reply({ error: 'Het slot blijft dicht. Probeer nog eens of pak de hint erbij.' }, 422);
     }
     const message = messages[step];
