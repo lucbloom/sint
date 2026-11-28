@@ -57,6 +57,13 @@ header{font:700 1.5rem Georgia,serif}
 .leaf-back{transform:rotateY(180deg);background:linear-gradient(90deg,#f8e7bc,#fff6df 77%,#dac39d)}
 .book-lines{width:68px;height:34px;background:repeating-linear-gradient(transparent 0 6px,#b5987566 6px 7px);transform:rotate(-2deg)}
 #book-names{font-weight:bold;line-height:1.2;font-size:1.15rem}
+
+#book.turning .book-leaf{animation:bladzijde 1.65s cubic-bezier(.4,.05,.25,1) both}
+@keyframes bladzijde{0%,12%{transform:rotateY(0deg)}50%{transform:rotateY(-80deg) rotateZ(-3deg)}88%,100%{transform:rotateY(-180deg)}}
+#book.turning + #scene + #story{animation:leesverder 1.65s both}
+@keyframes leesverder{0%,65%{opacity:0}100%{opacity:1}}
+#book.turning .leaf-face:first-child{box-shadow:inset -4px 0 7px #99733d42}
+@media(prefers-reduced-motion:reduce){#book.turning .book-leaf{animation:none;transform:rotateY(-180deg)}#book.turning + #scene + #story{animation:leesverder .25s both}}
 </style>
 <div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="6" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book" aria-hidden="true"><div class="book-page book-left"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><div class="book-leaf"><div class="leaf-face"><span class="book-lines"></span></div><div class="leaf-face leaf-back"><span class="book-type">Leukerhof</span></div></div></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div>
 <script type="module">
@@ -109,9 +116,6 @@ window.addEventListener('popstate', () => {
  sending = false;
  step = addressStep() ?? 0;
  rememberStep();
- const leaf = get('book').querySelector('.book-leaf');
- for (const animation of leaf.getAnimations?.() ?? []) animation.cancel();
- get('scene').hidden = true;
  render();
  get('title').focus({preventScroll:true});
 });
@@ -125,26 +129,17 @@ function animate(index) {
  void scene.offsetWidth;
  scene.dataset.effect = effect;
 }
-async function turnBookPage() {
- const leaf = get('book').querySelector('.book-leaf');
- get('book-names').innerHTML = 'Dahlia<br>&amp; Timor';
- get('feedback').textContent = 'Digipiet slaat de bladzijde om…';
- if (leaf.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-   const turn = leaf.animate([
-     {transform:'rotateY(0deg)'},
-     {transform:'rotateY(-75deg) rotateZ(-2deg)',offset:0.45},
-     {transform:'rotateY(-180deg)'}
-   ], {duration:1250, easing:'ease-in-out'});
-   try { await turn.finished; } catch {}
- }
-
-}
 function render() {
  const book = get('book');
  book.hidden = step > 1;
- if (step <= 1) {
-   get('book-names').innerHTML = step ? 'Dahlia<br>&amp; Timor' : '';
-   book.querySelector('.book-leaf').style.transform = step ? 'rotateY(-180deg)' : '';
+ book.classList.remove('turning');
+ get('book-names').innerHTML = step === 1 ? 'Dahlia<br>&amp; Timor' : '';
+ get('scene').hidden = step < 2;
+ if (step === 1) {
+   void book.offsetWidth;
+   book.classList.add('turning');
+ } else if (step >= 2) {
+   animate(step - 1);
  }
  const stage = stages[step];
  get('title').textContent = stage.title;
@@ -216,9 +211,6 @@ get('form').addEventListener('submit', async event => {
      if (response.status === 422) answer.select();
      return;
    }
-   if (step === 0) await turnBookPage();
-   else animate(step);
-   if (visit !== navigation) return;
    step = result.step;
    recordStep('pushState');
    render();
