@@ -46,9 +46,9 @@ let sending = false;
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const secret = 'XGQMYJVPULSNOKZCWHAREBDTIF';
 const stages = [
- {title:'De verdwenen pakjes', story:'Dahlia en Timor, help! Mijn pakjesradar is op slot. Dahlia kraakt de codes. Timor is kaartlezer en houdt de gevonden briefjes bij. Houd allebei je inbox in de gaten.', label:'Wachtwoord van het briefje', hint:'De startcode staat op Digipiets eerste briefje.'},
- {title:'Het letterslot', story:'Mijn satelliet heeft Dahlia vier geheime letters gemaild. Zoek die letters rechts van het pijltje. Lees bij elke letter de gewone letter links. A wordt bijvoorbeeld X, dus als in de mail X staat, lees je A.', key:true, label:'Welk woord krijg je?', hint:'Open de mail van Digipiet en lees de vier letters van links naar rechts. Kijk ook in Spam als je de mail nog niet ziet.'},
- {title:'Het rijmraadsel', story:'Mijn typemachine heeft Timor een rijmraadsel gemaild. Timor, lees het raadsel hardop. Dahlia, zoek samen met Timor het briefje en typ het getal dat erop staat.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Bekijk samen Timors inbox. Zoek de plek die in het rijm wordt beschreven.'},
+ {title:'De verdwenen pakjes', story:'Dahlia en Timor, help! Mijn pakjesradar is op slot. Dahlia kraakt de codes. Timor is kaartlezer en houdt de gevonden briefjes bij. Houd de gouden briefjes bij de hand.', label:'Wachtwoord van het briefje', hint:'De startcode staat op Digipiets eerste briefje.'},
+ {title:'Het letterslot', story:'Dahlia, open jouw gouden briefje! Er staan vier geheime letters op. Zoek elke letter rechts van het pijltje. Lees bij elke letter de gewone letter links. A wordt bijvoorbeeld X, dus als op je briefje X staat, lees je A.', key:true, label:'Welk woord krijg je?', hint:'Lees de vier letters op jouw gouden briefje van links naar rechts.'},
+ {title:'Het rijmraadsel', story:'Timor, mijn typemachine heeft een raadsel voor jou. Lees het hardop!<br><br>Ik brom maar zacht en houd de melk koud.<br>Raad eens waar mijn briefje zich schuilhoudt?<br><br>Zoek samen jouw gouden briefje en voer de code in.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Zoek aan de buitenkant van de plek waar de melk koud blijft.'},
  {title:'De formulefontein', story:'In de kluis staat een betoverde fontein! Volg de kleuren van boven naar beneden. Welk getal komt er uit bij het witte vak met 8?', fountain:true, label:'Het antwoord bij 8', numeric:true, hint:'Begin bij blauw. Wat zou de fontein met 2 kunnen doen om er 3 van te maken? Probeer hetzelfde bij rood en groen.'},
  {title:'De omgekeerde code', story:'De fontein spat van plezier! Zoek waar je na het douchen iets zachts pakt om je af te drogen. Daar heeft Digipiet een woord achterstevoren opgeschreven. Timor leest het van rechts naar links. Dahlia typt het gewone woord.', label:'Het omgedraaide woord', hint:'Begin helemaal rechts en ga letter voor letter naar links. Zoek het briefje bij de handdoeken.'},
  {title:'Het bloemenstempel', story:'De pakjesradar mist zijn laatste stempel. Trek het grijze bloempje over met je vinger of muis. Bij 80% mag je door!', flower:true, label:'Bloemenstempel', hint:'Je mag je vinger optillen en bij een ander blaadje verder tekenen.'},
@@ -58,11 +58,11 @@ const effects = [['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe
 const get = id => document.getElementById(id);
 const submit = get('form').querySelector('button');
 let step = 0;
-let token = '';
+
 try {
  const saved = JSON.parse(sessionStorage.getItem('digipiet-v2'));
- if (saved && Number.isInteger(saved.step) && stages[saved.step] && typeof saved.token === 'string') {
-   ({step, token} = saved);
+ if (saved && Number.isInteger(saved.step) && stages[saved.step]) {
+   step = saved.step;
  }
 } catch {}
 function animate(index) {
@@ -134,13 +134,13 @@ get('form').addEventListener('submit', async event => {
    const response = await fetch('/api/slot', {
      method: 'POST',
      headers: {'Content-Type': 'application/json'},
-     body: JSON.stringify(stages[step].flower ? {step, token, drawing} : {step, token, answer: answer.value}),
+     body: JSON.stringify(stages[step].flower ? {step, drawing} : {step, answer: answer.value}),
      signal: AbortSignal.timeout(15000)
    });
    const result = await response.json();
    if (response.status === 403) {
      step = 0;
-     token = '';
+
      try { sessionStorage.removeItem('digipiet-v2'); } catch {}
      get('scene').hidden = true;
      render();
@@ -152,8 +152,8 @@ get('form').addEventListener('submit', async event => {
      return;
    }
    animate(step);
-   ({step, token} = result);
-   try { sessionStorage.setItem('digipiet-v2', JSON.stringify({step, token})); } catch {}
+   step = result.step;
+   try { sessionStorage.setItem('digipiet-v2', JSON.stringify({step})); } catch {}
    render();
    get('title').focus();
  } catch {
