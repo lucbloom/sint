@@ -1,6 +1,6 @@
 // Render a two-sided sheet on a bent 3D surface, hinged along the spine.
 const width = 150;
-const height = 112;
+const height = Math.round(width * 297 / 210);
 const margin = 72;
 const columns = 18;
 const rows = 4;
@@ -21,15 +21,15 @@ function paper(reverse) {
   ctx.fillStyle = '#813448';
   ctx.textAlign = 'center';
   ctx.font = 'bold 17px Georgia';
-  ctx.fillText(reverse ? 'Leukerhof' : 'Straatregister', width / 2, 48);
+  ctx.fillText(reverse ? 'Leukerhof' : 'Straatregister', width / 2, 75);
   ctx.font = '14px Georgia';
-  ctx.fillText('✦', width / 2, 30);
-  for (let y = 60; y <= 83; y += 7) {
+  ctx.fillText('✦', width / 2, 48);
+  for (let y = 92; y <= 155; y += 9) {
     ctx.fillStyle = '#c5ab83';
-    ctx.fillRect(31, y, y === 81 ? 57 : 88, 1);
+    ctx.fillRect(31, y, y === 155 ? 57 : 88, 1);
   }
   ctx.font = '9px Georgia';
-  ctx.fillText(reverse ? '12' : '11', width / 2, 100);
+  ctx.fillText(reverse ? '12' : '11', width / 2, height - 14);
   return image;
 }
 
