@@ -1,7 +1,7 @@
 import { accuracy, outline, size } from './flower.mjs';
 
 export function drawFlower(container, onChange) {
-  container.innerHTML = '<canvas width="512" height="512" aria-label="Teken de grijze bloem over"></canvas><p class="drawing-score"></p><button type="button">Wis tekening</button>';
+  container.innerHTML = '<canvas width="512" height="512" aria-label="Teken de grijze bloem over"></canvas><button type="button">Wis tekening</button>';
   const canvas = container.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const ink = new Set();
@@ -12,7 +12,6 @@ export function drawFlower(container, onChange) {
   function update() {
     const cells = Array.from(ink);
     const score = accuracy(cells);
-    container.querySelector('p').textContent = score + '% van de bloemlijn geraakt';
     onChange(score, cells);
   }
   function reset() {
