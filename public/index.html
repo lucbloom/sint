@@ -24,12 +24,17 @@
 .streams{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
 .stream{display:grid;grid-template-rows:auto min(76vw,430px) auto;grid-template-rows:auto 100cqw auto;justify-items:center;color:var(--stream);position:relative}
 .stream output,.stream b{width:100%;max-width:64px;padding:5px 0;border:2px solid currentColor;border-radius:9px;background:var(--tile);font-weight:800}
-.stream i{width:21px;height:100%;border:2px dashed currentColor;border-width:0 0 0 3px;border-radius:58% 0 0 42%;transform:rotate(var(--tilt));opacity:.8}
-.stream:nth-child(even) i{border-width:0 3px 0 0;border-radius:0 58% 42% 0}
-.stream:nth-child(1){--stream:#9dddff;--tile:#173a65;--tilt:-14deg}
-.stream:nth-child(2){--stream:#ffadbd;--tile:#702743;--tilt:-7deg}
-.stream:nth-child(3){--stream:#adf4c8;--tile:#24533e;--tilt:7deg}
-.stream:nth-child(4){--stream:#fff;--tile:#514762;--tilt:14deg}
+.stream svg{width:100%;height:100%;overflow:visible;position:relative;z-index:1;pointer-events:none;fill:none;stroke-linecap:round}
+.stream use{vector-effect:non-scaling-stroke;stroke:currentColor;stroke-width:3}
+.stream .water-edge{stroke:#271d3d;stroke-width:6;opacity:.55}
+.stream .droplets{stroke:#fff;stroke-width:4;stroke-dasharray:1 24;animation:water-flow 2.8s linear infinite;opacity:.9}
+.stream:nth-child(even) .droplets{animation-delay:-1.2s}
+@keyframes water-flow{to{stroke-dashoffset:-25}}
+@media(prefers-reduced-motion:reduce){.stream .droplets{animation:none}}
+.stream:nth-child(1){--stream:#9dddff;--tile:#173a65}
+.stream:nth-child(2){--stream:#ffadbd;--tile:#702743}
+.stream:nth-child(3){--stream:#adf4c8;--tile:#24533e}
+.stream:nth-child(4){--stream:#fff;--tile:#514762}
 .stream:nth-child(4) b,.stream:nth-child(4) output{background:#fff;color:#2e2041;border-color:#fff}
 .fountain-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;white-space:nowrap}
 .fountain-core span:first-child{font-size:min(70vw,400px);font-size:94cqw;line-height:1;filter:drop-shadow(0 0 10px #84caff)}
@@ -154,6 +159,13 @@ function playBook() {
 window.addEventListener('pageshow', event => {
  if (event.persisted && step === 1) playBook();
 });
+function waterTrail(id, curve) {
+ return `<svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+   <defs><path id="water-${id}" pathLength="100" d="${curve}"/></defs>
+   <use class="water-edge" href="#water-${id}"/><use href="#water-${id}"/>
+   <use class="droplets" href="#water-${id}"/>
+ </svg>`;
+}
 function render() {
  resetBook();
  book.hidden = step > 1;
@@ -181,10 +193,10 @@ function render() {
      <section class="fountain" aria-label="De formulefontein">
        <h2>Voorbeelden en vraag</h2>
        <div class="streams">
-         <div class="stream" aria-label="Blauw: 2 wordt 3"><b>2</b><i aria-hidden="true"></i><output>3</output></div>
-         <div class="stream" aria-label="Rood: 5 wordt 9"><b>5</b><i aria-hidden="true"></i><output>9</output></div>
-         <div class="stream" aria-label="Groen: 100 wordt 199"><b>100</b><i aria-hidden="true"></i><output>199</output></div>
-         <div class="stream" aria-label="Wit: 8 wordt welk getal?"><b>8</b><i aria-hidden="true"></i><output>?</output></div>
+         <div class="stream" aria-label="Blauw: 2 wordt 3"><b>2</b>${waterTrail(0, 'M50 0 C50 25 5 20 12 43 S85 70 67 89 C54 105 7 95 14 122 S78 158 56 177 Q49 186 50 200')}<output>3</output></div>
+         <div class="stream" aria-label="Rood: 5 wordt 9"><b>5</b>${waterTrail(1, 'M50 0 C50 19 88 25 84 45 S10 63 18 86 S94 110 81 133 C68 153 21 149 29 169 S51 185 50 200')}<output>9</output></div>
+         <div class="stream" aria-label="Groen: 100 wordt 199"><b>100</b>${waterTrail(2, 'M50 0 C50 22 9 24 16 48 S90 65 82 87 C73 106 6 109 19 129 S86 151 72 172 Q48 187 50 200')}<output>199</output></div>
+         <div class="stream" aria-label="Wit: 8 wordt welk getal?"><b>8</b>${waterTrail(3, 'M50 0 C50 27 97 24 87 47 S17 70 29 91 C42 109 91 99 88 122 S20 155 36 175 Q51 188 50 200')}<output>?</output></div>
          <div class="fountain-core"><span aria-hidden="true">⛲</span></div>
        </div>
        <h2>Antwoorden</h2>
