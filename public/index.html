@@ -18,11 +18,11 @@
 @keyframes spark{0%,35%{opacity:0;transform:scale(.3)}65%{opacity:1}100%{opacity:0;transform:scale(2.6) translateY(-15px)}}
 [data-effect=splash] .prop{animation:gift 1.35s ease both}
 [data-effect=splash] .action{animation:spark 1.35s ease both}
-.fountain{margin:20px 0 12px;padding:12px 10px 14px;border-radius:18px;background:radial-gradient(ellipse at center,#434e80,#211933 77%);color:#fff5e4}
+.fountain{container-type:inline-size;margin:20px 0 12px;padding:12px 10px 14px;border-radius:18px;background:radial-gradient(ellipse at center,#434e80,#211933 77%);color:#fff5e4}
 .fountain h2{font-size:.8rem;letter-spacing:.06em;margin:0 0 6px;text-align:center}
 .fountain h2:last-of-type{margin:8px 0 0}
 .streams{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
-.stream{display:grid;grid-template-rows:auto 134px auto;justify-items:center;color:var(--stream);position:relative}
+.stream{display:grid;grid-template-rows:auto min(76vw,430px) auto;grid-template-rows:auto 100cqw auto;justify-items:center;color:var(--stream);position:relative}
 .stream output,.stream b{width:100%;max-width:64px;padding:5px 0;border:2px solid currentColor;border-radius:9px;background:var(--tile);font-weight:800}
 .stream i{width:21px;height:100%;border:2px dashed currentColor;border-width:0 0 0 3px;border-radius:58% 0 0 42%;transform:rotate(var(--tilt));opacity:.8}
 .stream:nth-child(even) i{border-width:0 3px 0 0;border-radius:0 58% 42% 0}
@@ -32,7 +32,7 @@
 .stream:nth-child(4){--stream:#fff;--tile:#514762;--tilt:14deg}
 .stream:nth-child(4) b,.stream:nth-child(4) output{background:#fff;color:#2e2041;border-color:#fff}
 .fountain-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1px;white-space:nowrap}
-.fountain-core span:first-child{font-size:3.1rem;line-height:1;filter:drop-shadow(0 0 10px #84caff)}
+.fountain-core span:first-child{font-size:min(70vw,400px);font-size:94cqw;line-height:1;filter:drop-shadow(0 0 10px #84caff)}
 button:disabled{opacity:.65;cursor:wait}
 @media(prefers-reduced-motion:reduce){#scene *{animation:none!important}}
 .flower canvas{display:block;width:min(100%,320px);aspect-ratio:1;margin:auto;background:#fffaf0;border-radius:18px;touch-action:none;cursor:crosshair}.flower p{text-align:center;font-weight:700}.flower button{background:#65546b}
