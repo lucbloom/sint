@@ -30,16 +30,13 @@ for (const cell of guide) {
 
 export function accuracy(cells) {
   if (!Array.isArray(cells) || cells.length > size*size) return 0;
-  const ink = new Set(cells);
   const covered = new Set();
-  let onLine = 0;
-  for (const cell of ink) {
+  for (const cell of cells) {
     if (!Number.isInteger(cell) || cell < 0 || cell >= size*size) return 0;
     const hits = targets.get(cell);
     if (hits) {
-      onLine++;
       for (const target of hits) covered.add(target);
     }
   }
-  return ink.size ? Math.floor(100 * Math.min(covered.size / guide.size, onLine / ink.size)) : 0;
+  return Math.floor(100 * covered.size / guide.size);
 }
