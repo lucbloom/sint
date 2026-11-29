@@ -12,7 +12,7 @@ export function drawFlower(container, onChange) {
   function update() {
     const cells = Array.from(ink);
     const score = accuracy(cells);
-    container.querySelector('p').textContent = score + '% nauwkeurig · doel 80%';
+    container.querySelector('p').textContent = score + '% nauwkeurig';
     onChange(score, cells);
   }
   function reset() {
