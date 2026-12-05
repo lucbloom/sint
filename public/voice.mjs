@@ -25,6 +25,7 @@ export function recordVoice(host, next) {
     stream = null;
   }
   function idle(message = '') {
+    choose.hidden = true;
     status.textContent = message;
     record.disabled = false;
     record.classList.toggle('verified', saved);
@@ -33,6 +34,42 @@ export function recordVoice(host, next) {
     record.textContent = saved ? 'Verificatie gelukt' : '🎙 Opnemen';
     record.setAttribute('aria-label', saved ? 'Verificatie gelukt. Tik om opnieuw op te nemen.' : 'Opnemen');
   }
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'audio/*';
+  picker.hidden = true;
+  host.append(picker);
+  const choose = button(host, 'Kies een geluidsopname', 'voice-small');
+  choose.hidden = true;
+  choose.onclick = () => picker.click();
+  function problem(message) {
+    if (!active) return;
+    idle(message);
+    choose.hidden = false;
+  }
+  function save(blob) {
+    if (!active) return;
+    if (!blob?.size) { problem('Er is niets opgenomen. Probeer het nog eens.'); return; }
+    record.disabled = true;
+    proceed.hidden = true;
+    status.textContent = 'Opname bewaren…';
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (!active) return;
+      try {
+        localStorage.setItem(key, reader.result);
+        saved = true;
+        idle();
+      } catch { problem('Opslaan lukt niet. Probeer een kortere opname.'); }
+    };
+    reader.onerror = () => problem('De opname kon niet worden gelezen.');
+    reader.readAsDataURL(blob);
+  }
+  picker.onchange = () => {
+    const file = picker.files[0];
+    if (file) save(file);
+    picker.value = '';
+  };
   async function start() {
     if (recorder?.state === 'recording') {
       record.disabled = true;
@@ -40,31 +77,29 @@ export function recordVoice(host, next) {
       return;
     }
     record.disabled = true;
-    record.hidden = proceed.hidden = true;
+    record.hidden = proceed.hidden = choose.hidden = true;
     record.classList.remove('verified');
     status.textContent = 'Microfoon openen…';
     try {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        problem('Open deze pagina in Safari of Chrome om op te nemen, of kies een geluidsbestand.');
+        return;
+      }
       stream = await navigator.mediaDevices.getUserMedia({audio:true});
       if (!active) { release(); return; }
-      recorder = new MediaRecorder(stream);
+      const mimeType = ['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(type => MediaRecorder.isTypeSupported?.(type));
+      recorder = new MediaRecorder(stream, mimeType ? {mimeType} : undefined);
       const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      let failed = false;
+      recorder.onerror = () => {
+        failed = true;
+        release();
+        problem('De opname is onderbroken. Probeer het opnieuw of kies een geluidsbestand.');
+      };
       recorder.onstop = () => {
         release();
-        if (!active) return;
-        const blob = new Blob(chunks, {type:recorder.mimeType || chunks[0]?.type});
-        if (!blob.size) { idle('Er is niets opgenomen. Probeer het nog eens.'); return; }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (!active) return;
-          try {
-            localStorage.setItem(key,reader.result);
-            saved = true;
-            idle();
-          } catch { idle('Opslaan lukt niet. Controleer de vrije ruimte en probeer opnieuw.'); }
-        };
-        reader.onerror = () => idle('De opname kon niet worden gelezen.');
-        reader.readAsDataURL(blob);
+        if (!failed) save(new Blob(chunks, {type:chunks[0]?.type || recorder.mimeType}));
       };
       recorder.start();
       status.textContent = 'Ik luister…';
@@ -72,9 +107,11 @@ export function recordVoice(host, next) {
       record.textContent = '■ Stop opname';
       record.setAttribute('aria-label', 'Stop opname');
       timer = setTimeout(() => { if (recorder.state === 'recording') record.click(); }, 6000);
-    } catch {
+    } catch (error) {
       release();
-      if (active) idle('De microfoon opent niet. Geef deze site toegang tot je microfoon en probeer opnieuw.');
+      problem(error.name === 'NotAllowedError'
+        ? 'Geen microfoontoegang. Sta de microfoon toe in de browser of kies een geluidsopname.'
+        : 'De microfoon kon niet starten. Probeer het opnieuw of kies een geluidsopname.');
     }
   }
   record.onclick = start;
@@ -101,7 +138,7 @@ export function playVoice(host, recover) {
   status.setAttribute('role','status');
   host.append(status);
   speaker.onclick = async () => {
-    try { audio.currentTime = 0; await audio.play(); }
+    try { if (audio.currentTime > 0) audio.currentTime = 0; await audio.play(); status.textContent = ''; }
     catch { status.textContent = 'De opname kon niet worden afgespeeld.'; }
   };
   return () => audio.pause();
