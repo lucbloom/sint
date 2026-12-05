@@ -324,7 +324,7 @@ function mountGifts(host, next) {
    deadline = performance.now() + 850 + 300;
    timer = setTimeout(() => {
      gift.classList.remove('moving');
-     timer = setTimeout(wiggle, 750 + Math.random() * 650);
+     timer = setTimeout(wiggle, 750 + Math.random() * 2250);
    }, 850);
  }
  grid.onclick = event => {
