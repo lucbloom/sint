@@ -10,6 +10,55 @@ function button(host, text, className) {
   host.append(b);
   return b;
 }
+function showWave(status, stream) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const line = document.createElementNS(svg.namespaceURI, 'path');
+  svg.setAttribute('class', 'voice-wave');
+  svg.setAttribute('viewBox', '0 0 320 60');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(line);
+  status.after(svg);
+  let context, source, analyser, frame;
+  const samples = new Uint8Array(512);
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) {
+      context = new Audio();
+      source = context.createMediaStreamSource(stream);
+      analyser = context.createAnalyser();
+      analyser.fftSize = samples.length;
+      source.connect(analyser);
+      if (context.state === 'suspended') context.resume().catch(() => {});
+    }
+  } catch { analyser = null; }
+  function draw(time) {
+    const live = analyser && context.state === 'running';
+    if (live) analyser.getByteTimeDomainData(samples);
+    let path = 'M0 30';
+    for (let i = 0; i < 32; i++) {
+      let amplitude = 0;
+      if (live) {
+        for (let j = i * 16; j < (i + 1) * 16; j++) {
+          amplitude = Math.max(amplitude, Math.abs(samples[j] - 128) / 128);
+        }
+        amplitude = Math.min(1, amplitude * 2.8);
+      } else {
+        amplitude = Math.abs(Math.sin(i * .49 + time / 215) * Math.cos(i * .17 - time / 340));
+      }
+      const y = 30 + (i % 2 ? 1 : -1) * amplitude * 25;
+      path += ' L' + (5 + 10 * i) + ' ' + y.toFixed(1);
+    }
+    line.setAttribute('d', path + ' L320 30');
+    frame = requestAnimationFrame(draw);
+  }
+  draw(performance.now());
+  return () => {
+    cancelAnimationFrame(frame);
+    svg.remove();
+    source?.disconnect();
+    if (context) context.close().catch(() => {});
+  };
+}
 export function recordVoice(host, next) {
   const record = button(host, '🎙 Opnemen', 'record');
   const status = document.createElement('p');
@@ -18,9 +67,11 @@ export function recordVoice(host, next) {
   const proceed = button(host, 'Naar het letterslot', '');
   let saved = !!readClip();
   let active = true;
-  let recorder, stream, timer;
+  let recorder, stream, timer, stopWave;
   function release() {
     clearTimeout(timer);
+    stopWave?.();
+    stopWave = null;
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
   }
@@ -103,6 +154,7 @@ export function recordVoice(host, next) {
       };
       recorder.start();
       status.textContent = 'Ik luister…';
+      stopWave = showWave(status, stream);
       record.hidden = record.disabled = false;
       record.textContent = '■ Stop opname';
       record.setAttribute('aria-label', 'Stop opname');
