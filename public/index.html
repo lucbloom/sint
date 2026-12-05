@@ -100,12 +100,11 @@ header{font:700 1.5rem Georgia,serif}
 .gift-confetti{width:7px;height:4px;border-radius:1px}
 .gift-grid button{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-tap-highlight-color:transparent}
 .gift-grid svg{display:block;width:94%;height:auto;overflow:visible;transform-origin:50% 88.75%}
-.gift-grid .moving svg{--offset-links:-9;--offset-rechts:8;animation:pakje-wiebelt .85s ease-in-out}
-/* Horizontal offset per 50 SVG units above the base. The base stays fixed. */
+.gift-grid .moving svg{animation:pakje-wiebelt .85s ease-in-out}
 @keyframes pakje-wiebelt{
- 0%,100%{transform:skewX(0deg)}
- 18%,58%{transform:skewX(atan2(var(--offset-links),50))}
- 38%,78%{transform:skewX(atan2(var(--offset-rechts),50))}
+ 0%,100%{transform:rotate(0deg)}
+ 18%,58%{transform:rotate(-13deg)}
+ 38%,78%{transform:rotate(12deg)}
 }
 @media(prefers-reduced-motion:reduce){.gift-grid .moving svg{animation:none}.gift-grid .moving .gift-signal{display:inline}}
 </style>
