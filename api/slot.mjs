@@ -26,9 +26,9 @@ export default {
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'Het bericht is onleesbaar.' }, 400); }
     const { step, answer } = body ?? {};
-    const answers = ['LEUKERHOF', null, 'MIJTER', '27', '15', 'OZOSNEL', 'S', 'DIGIPIET', 'KNECHT'];
+    const answers = ['LEUKERHOF', null, 'MIJTER', '27', '15', 'OZOSNEL', null, 'S', 'DIGIPIET', 'KNECHT'];
     const normalize = value => value.trim().toUpperCase();
-    if (!Number.isInteger(step) || step === 1 || step < 0 || step > answers.length || (step < answers.length && (typeof answer !== 'string' || (step !== 0 && answer.length > 100)))) {
+    if (!Number.isInteger(step) || answers[step] === null || step < 0 || step > answers.length || (step < answers.length && (typeof answer !== 'string' || (step !== 0 && answer.length > 100)))) {
       return reply({ error: 'Dit slot bestaat niet.' }, 400);
     }
     if (step === answers.length && accuracy(body.drawing) < requiredCoverage) return reply({error:'Trek nog iets meer van de bloem over.'}, 422);
