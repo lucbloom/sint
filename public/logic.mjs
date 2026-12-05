@@ -1,8 +1,8 @@
 const shapes = [
-  ['mijter', 'm6 22 1-12 9-7 9 7 1 12-10 5Z', 'M16 8v14m-6-9h12'],
+  ['mijter', 'M5 26V13l3-4 8-7 8 7 3 4v13Z', 'M16 7v15m-6-9h12M6 22h20'],
   ['pakje', 'M5 11h22v16H5Zm-2-3h26v5H3Z', 'M16 8v19m0-19C5 8 7 0 12 4l4 4c11 0 9-8 4-4Z'],
   ['laars', 'M11 4h13l1 20q0 4-5 4H5q-5 0-3-5 2-4 9-4Z', 'M12 9h12m-12 4h12'],
-  ['staf', 'M14 29V11a8 8 0 1 1 8 8v-5a3 3 0 1 0-3-3v18Z', 'm14 24 5-4m-5 8 5-4'],
+  ['staf', 'M13.5 32V9c0-6 4-9 9-9 4.7 0 8 3.2 8 7.6 0 4.1-3.1 7.1-6.8 7.1-3.2 0-5.3-2-5.3-4.8 0-2.6 2-4.6 4.6-4.6 1.8 0 3.2 1.1 3.2 2.5 0 1.3-.9 2.2-2.1 2.2-1 0-1.6-.6-1.6-1.4-.7.2-1.1.7-1.1 1.4 0 1.1 1 1.8 2.3 1.8 2.2 0 3.8-1.7 3.8-4.1s-2-4.4-5.1-4.4c-3.2 0-5.4 2.2-5.4 5.7v23Z', 'M15.2 14v15', 'translate(-3 1) rotate(34 16 16)'],
   ['pepernoot', 'M4 20a12 12 0 0 1 24 0q0 6-12 6T4 20Z', 'm11 15 1 1m5-4 1 1m3 5 1 1']
 ];
 const colors = [
@@ -46,9 +46,9 @@ export function makePuzzle(previous) {
 }
 
 function picture([shape, color, count]) {
-  const [name, outline, detail] = shapes[shape];
+  const [name, outline, detail, transform = ''] = shapes[shape];
   const [tone, fill] = colors[color];
-  const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${outline}" fill="${fill}" stroke="#3d2439" stroke-width="1.25" stroke-linejoin="round"/><path d="${detail}" stroke="#fff1d5" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`;
+  const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="${transform}"><path d="${outline}" fill="${fill}" stroke="#3d2439" stroke-width="1.25" stroke-linejoin="round"/><path d="${detail}" stroke="#fff1d5" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></svg>`;
   return {label: `${count + 1} × ${tone}, ${name}`, icons:icon.repeat(count + 1)};
 }
 
