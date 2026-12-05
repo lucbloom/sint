@@ -26,7 +26,7 @@ export default {
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'Het bericht is onleesbaar.' }, 400); }
     const { step, answer } = body ?? {};
-    const answers = ['LEUKERHOF', 'MIJTER', '27', '15', 'DAK'];
+    const answers = ['LEUKERHOF', 'MIJTER', '27', '15', 'OZOSNEL'];
     const normalize = value => value.trim().toUpperCase();
     if (!Number.isInteger(step) || step < 0 || step > answers.length || (step < answers.length && (typeof answer !== 'string' || (step !== 0 && answer.length > 100)))) {
       return reply({ error: 'Dit slot bestaat niet.' }, 400);
