@@ -53,7 +53,8 @@ button:disabled{opacity:.65;cursor:wait}
 .flower canvas{display:block;width:100%;aspect-ratio:1;margin:auto;background:#fffaf0;border-radius:18px;touch-action:none;cursor:crosshair}.flower button{background:#65546b}
 
 body{position:relative;isolation:isolate;padding:24px 16px 24px 34px}
-body::before,body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+/* Keep the tiled scenery behind the viewport, including the elastic scroll margins. */
+body::before,body::after{content:"";position:fixed;inset:-100vh 0;inset:-100lvh 0;pointer-events:none;z-index:-1}
 body::before{background:url("/art/strooigoed.webp") repeat;background-size:295px 245px;opacity:.53}
 body::after{left:1px;width:32px;background:url("/art/staf.webp") repeat-y left top/32px 284px}
 body>div{width:min(100%,550px);min-width:0}
