@@ -1,4 +1,7 @@
 const key = 'digipiet-stem';
+export function clearVoiceClip() {
+  try { localStorage.removeItem(key); } catch {}
+}
 function readClip() {
   try { return localStorage.getItem(key); } catch { return null; }
 }
