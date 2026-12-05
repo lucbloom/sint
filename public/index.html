@@ -129,7 +129,7 @@ const stages = [
  {title:'Het horloge van opa', story:'Het horloge van opa bevat de volgende hint!', label:'Welke naam heeft Piet achtergelaten?', hint:'Kijk in zijn telefoonboek!'},
  {title:'De blokletters van Digipiet', story:'Mijn blokletters zijn uit elkaar gevallen! <a href="/print/blokletters.pdf" target="_blank" rel="noopener">Open de puzzel en print de twee vellen</a>.', label:'Welk woord verschijnt er?', hint:'Het woord heeft zes letters.'},
  {title:'Het bloemenstempel', story:'De pakjesradar mist zijn laatste stempel. Trek het grijze bloempje over met je vinger of muis.', flower:true, label:'Bloemenstempel', hint:'Je mag je vinger optillen en bij een ander blaadje verder tekenen.'},
- {title:'Betrapt!', story:'De pakjesradar heeft vannacht iets opgenomen. Tik op de foto om te ontdekken wie er was!', camera:true},
+ {title:'Gesnapt!', story:'Ssst! Pieten willen liever niet op de foto. Ik heb stiekem een digitale foto gemaakt terwijl ze pakjes rondbrachten. Tik om hem scherper te maken.', camera:true},
  {title:'Wie is de slimste piet?', story:'', speaker:true}
 ];
 const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],null,['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
@@ -371,7 +371,7 @@ function mountCamera(host) {
  host.insertAdjacentHTML('beforeend', `
    <div class="camera-controls"><output aria-live="polite">Tik om de camera aan te zetten.</output></div>
    <button type="button" class="camera-frame off" aria-label="Zet camera 05 aan"><canvas width="864" height="1152"></canvas><small>● CAM 05 · 02:13</small></button>
-   <p class="camera-clue" hidden>Betrapt! In welke schoen stopt Piet iets? Zoek die schoen en kijk erin.</p><button type="button" class="camera-next" hidden>De laatste vraag</button>`);
+   <p class="camera-clue" hidden>Oeps, die Piet kijkt recht in mijn lens! Zie je in welke schoen hij iets stopt? Zoek die schoen en kijk erin.</p><button type="button" class="camera-next" hidden>De laatste vraag</button>`);
  const next = host.querySelector('.camera-next');
  next.onclick = () => openPage(step + 1);
  const canvas = host.querySelector('canvas');
