@@ -174,25 +174,30 @@ details{border-top:1px solid #b886553b;padding-top:10px}
 details[open] p{animation:digipiet-arrive .3s ease both}
 .key span{background:linear-gradient(#fff4d6,#efd4a6);box-shadow:inset 0 1px 0 #fff9e9}
 footer{text-shadow:0 0 12px #ffe5a0}
-.digipiet-sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.digipiet-sky i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:#ffe9ac;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);opacity:0;animation:digipiet-stars var(--duration) var(--delay) ease-in-out infinite}
-@keyframes digipiet-stars{
- 0%,35%{translate:0 0;opacity:0;scale:.4}
- 13%{opacity:.82;scale:1.08}
- 46%,89%{translate:var(--dx) var(--dy);opacity:0;scale:.4}
- 61%{opacity:.74;scale:.96}
- 100%{translate:0 0;opacity:0;scale:.4}
+.digipiet-sky,.digipiet-edge{position:fixed;inset:0;pointer-events:none;z-index:-1}
+main{position:relative}
+.digipiet-edge{position:absolute;z-index:3;inset:-3px}
+.digipiet-glint{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);translate:-50% -50%;opacity:0;filter:drop-shadow(0 0 4px #f4a734);animation:digipiet-glint var(--duration) var(--delay) ease-in-out infinite}
+.digipiet-glint::before,.digipiet-glint::after{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);background:#d38a27}
+.digipiet-glint::after{inset:7%;background:radial-gradient(circle,#fff 15%,#fff5ce 51%,#ffd267 100%)}
+@keyframes digipiet-glint{
+ 0%,100%{opacity:0;rotate:0deg;scale:.3}
+ 14%{opacity:1;rotate:31deg;scale:1.13}
+ 36%{opacity:0;rotate:86deg;scale:.48}
+ 37%,99%{opacity:0}
 }
+@keyframes digipiet-glint-fade{0%,36%,100%{opacity:0}14%{opacity:1}}
 @keyframes digipiet-twinkle{from{opacity:.22;scale:.67}to{opacity:.8;scale:1.04}}
 @keyframes digipiet-arrive{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
 .digipiet-enter #title{animation:digipiet-arrive .32s ease-out both}
 .digipiet-enter #story,.digipiet-enter #form{animation:digipiet-arrive .4s ease-out both}
 @media(prefers-reduced-motion:reduce){
- .digipiet-sky i,#scene::before,details[open] p,.digipiet-enter header::after,.digipiet-enter header .mijter,.digipiet-enter #title,.digipiet-enter #story,.digipiet-enter #form{animation:none}
+ .digipiet-glint{animation-name:digipiet-glint-fade}
+ #scene::before,details[open] p,.digipiet-enter header::after,.digipiet-enter header .mijter,.digipiet-enter #title,.digipiet-enter #story,.digipiet-enter #form{animation:none}
  main button:not(.camera-frame,.gift-grid button,.logic-board button),main input,summary{transition:none}
 }
 </style>
-<body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template><span class="digipiet-sky" aria-hidden="true"><i style="--x:4%;--y:8%;--dx:79vw;--dy:2vh;--size:11px;--duration:5.2s;--delay:-0.7s"></i><i style="--x:13%;--y:22%;--dx:-7vw;--dy:25vh;--size:8px;--duration:6.6s;--delay:-2.4s"></i><i style="--x:7%;--y:55%;--dx:27vw;--dy:-38vh;--size:9px;--duration:4.6s;--delay:-0.3s"></i><i style="--x:16%;--y:84%;--dx:38vw;--dy:-8vh;--size:10px;--duration:7.3s;--delay:-1.8s"></i><i style="--x:87%;--y:12%;--dx:-17vw;--dy:19vh;--size:9px;--duration:5.7s;--delay:-3.8s"></i><i style="--x:96%;--y:35%;--dx:-6vw;--dy:19vh;--size:12px;--duration:7.5s;--delay:-2.1s"></i><i style="--x:91%;--y:68%;--dx:-19vw;--dy:15vh;--size:9px;--duration:6.3s;--delay:-1.3s"></i><i style="--x:97%;--y:91%;--dx:-4vw;--dy:-76vh;--size:8px;--duration:5.4s;--delay:-2.9s"></i><i style="--x:49%;--y:5%;--dx:-21vw;--dy:35vh;--size:9px;--duration:7.1s;--delay:-1.1s"></i><i style="--x:62%;--y:95%;--dx:-50vw;--dy:-19vh;--size:11px;--duration:6.4s;--delay:-4.6s"></i></span>
+<body><template id="hunt"><div><main><span class="digipiet-edge" aria-hidden="true"><i class="digipiet-glint" data-edge="top" style="--x:9%;--y:0%;--size:26px;--duration:2.60s;--delay:-1.47s"></i><i class="digipiet-glint" data-edge="top" style="--x:40%;--y:0%;--size:29px;--duration:4.70s;--delay:-1.81s"></i><i class="digipiet-glint" data-edge="top" style="--x:81%;--y:0%;--size:23px;--duration:4.23s;--delay:-0.23s"></i><i class="digipiet-glint" data-edge="bottom" style="--x:15%;--y:100%;--size:23px;--duration:4.41s;--delay:-4.93s"></i><i class="digipiet-glint" data-edge="bottom" style="--x:51%;--y:100%;--size:23px;--duration:4.65s;--delay:-1.90s"></i><i class="digipiet-glint" data-edge="bottom" style="--x:88%;--y:100%;--size:27px;--duration:4.05s;--delay:-1.82s"></i><i class="digipiet-glint" data-edge="left" style="--x:0%;--y:13%;--size:25px;--duration:3.32s;--delay:-3.35s"></i><i class="digipiet-glint" data-edge="left" style="--x:0%;--y:40%;--size:21px;--duration:3.98s;--delay:-0.86s"></i><i class="digipiet-glint" data-edge="left" style="--x:0%;--y:70%;--size:23px;--duration:2.82s;--delay:-1.90s"></i><i class="digipiet-glint" data-edge="left" style="--x:0%;--y:94%;--size:28px;--duration:2.97s;--delay:-1.62s"></i><i class="digipiet-glint" data-edge="right" style="--x:100%;--y:8%;--size:20px;--duration:3.00s;--delay:-0.16s"></i><i class="digipiet-glint" data-edge="right" style="--x:100%;--y:32%;--size:25px;--duration:3.44s;--delay:-0.33s"></i><i class="digipiet-glint" data-edge="right" style="--x:100%;--y:63%;--size:29px;--duration:4.68s;--delay:-1.57s"></i><i class="digipiet-glint" data-edge="right" style="--x:100%;--y:90%;--size:27px;--duration:3.43s;--delay:-4.57s"></i></span><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template><span class="digipiet-sky" aria-hidden="true"><i class="digipiet-glint" data-edge="sky" style="--x:6%;--y:8%;--size:15px;--duration:2.47s;--delay:-1.38s"></i><i class="digipiet-glint" data-edge="sky" style="--x:89%;--y:12%;--size:17px;--duration:2.76s;--delay:-0.51s"></i><i class="digipiet-glint" data-edge="sky" style="--x:15%;--y:24%;--size:22px;--duration:2.63s;--delay:-2.11s"></i><i class="digipiet-glint" data-edge="sky" style="--x:96%;--y:35%;--size:14px;--duration:2.64s;--delay:-1.16s"></i><i class="digipiet-glint" data-edge="sky" style="--x:5%;--y:47%;--size:23px;--duration:2.47s;--delay:-0.99s"></i><i class="digipiet-glint" data-edge="sky" style="--x:86%;--y:53%;--size:22px;--duration:3.49s;--delay:-2.25s"></i><i class="digipiet-glint" data-edge="sky" style="--x:10%;--y:65%;--size:18px;--duration:4.50s;--delay:-0.03s"></i><i class="digipiet-glint" data-edge="sky" style="--x:94%;--y:76%;--size:16px;--duration:4.22s;--delay:-1.70s"></i><i class="digipiet-glint" data-edge="sky" style="--x:20%;--y:89%;--size:16px;--duration:2.96s;--delay:-3.82s"></i><i class="digipiet-glint" data-edge="sky" style="--x:80%;--y:93%;--size:15px;--duration:2.64s;--delay:-0.48s"></i><i class="digipiet-glint" data-edge="sky" style="--x:49%;--y:5%;--size:19px;--duration:3.97s;--delay:-4.04s"></i><i class="digipiet-glint" data-edge="sky" style="--x:48%;--y:96%;--size:21px;--duration:3.79s;--delay:-4.87s"></i></span>
 <script type="module">
 import {mountLogic} from "./logic.mjs";
 import {scanQr} from "./qr.mjs";
@@ -683,6 +688,15 @@ template.replaceWith(root);
 root = document;
 if (window.scrollY === 0) document.querySelector("main").scrollIntoView({block:"start"});
 if (step === 1) playBook();
+
+document.addEventListener('animationiteration', event => {
+ const star = event.target;
+ if (!star.matches?.('.digipiet-glint')) return;
+ const position = () => (5 + Math.random() * 90) + '%';
+ const edge = star.dataset.edge;
+ if (edge === 'sky' || edge === 'top' || edge === 'bottom') star.style.setProperty('--x', position());
+ if (edge === 'sky' || edge === 'left' || edge === 'right') star.style.setProperty('--y', position());
+});
 
 const resetCorner = document.createElement('button');
 resetCorner.type = 'button';
