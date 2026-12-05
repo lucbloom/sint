@@ -98,10 +98,11 @@ header{font:700 1.5rem Georgia,serif}
 .gift-effects i{position:absolute;display:block}
 .gift-miss{color:#c12037;font:900 34px/1 system-ui;text-shadow:0 1px 3px white;translate:-50% -50%}
 .gift-confetti{width:7px;height:4px;border-radius:1px}
-.gift-grid button{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:0;background:#f8e6c6;color:#382332;border:1px solid #d5af76;font-size:clamp(26px,8vw,42px);line-height:1;border-radius:12px}
-.gift-grid .moving span{animation:pakje-wiebelt .85s ease-in-out}
-@keyframes pakje-wiebelt{15%,55%{transform:translateY(-4px) rotate(-17deg)}35%,75%{transform:translateY(-2px) rotate(17deg)}}
-@media(prefers-reduced-motion:reduce){.gift-grid .moving span{animation:none}.gift-grid .moving{background:#ffcb60;outline:3px solid #802742}}
+.gift-grid button{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-tap-highlight-color:transparent}
+.gift-grid svg{display:block;width:94%;height:auto;overflow:visible;transform-origin:50% 88.75%}
+.gift-grid .moving svg{animation:pakje-wiebelt .85s ease-in-out}
+@keyframes pakje-wiebelt{0%,100%{transform:rotate(0)}18%,58%{transform:rotate(-13deg)}38%,78%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.gift-grid .moving svg{animation:none}.gift-grid .moving .gift-signal{display:inline}}
 </style>
 <body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
@@ -225,6 +226,42 @@ function openPage(index) {
  render();
  get('title').focus();
 }
+function giftArt(index) {
+ const palettes = [
+   ['#bd354a','#872337','#ffcf59','#ffe9a1'],
+   ['#168074','#115b59','#ffc158','#ffde97'],
+   ['#58549a','#383769','#ffc4ce','#ffe4ea'],
+   ['#e5a436','#b57429','#a62f49','#f88490']
+ ];
+ const [paper, shade, ribbon, shine] = palettes[index % 4];
+ // Each row mixes tall parcels, flat boxes, square presents and round hatboxes.
+ const shape = (Math.floor(index / 4) + index % 4) % 4;
+ const width = [44, 54, 34, 48][shape];
+ const top = [33, 43, 26, 34][shape];
+ const left = 40 - width / 2;
+ const right = 40 + width / 2;
+ const round = shape === 3 ? 9 : 2;
+ const pattern = [
+   '<circle cx="4" cy="4" r="1.7"/>',
+   '<path d="M-2 2l4-4M0 10L10 0M8 12l4-4" fill="none" stroke="white" stroke-width="2"/>',
+   '<path d="M5 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',
+   '<path d="M0 3h10v2H0zM3 0h2v10H3z"/>'
+ ][Math.floor(index / 4)];
+ const bow = shape === 2 ? 'M40 1Q20 -25 28 -21Q39 -19 40 1Q49 -25 54 -17Q57 -9 40 1Z'
+   : 'M40 1Q17 0 21 -10Q25 -18 40 1Q51 -18 58 -12Q65 -3 40 1Z';
+ return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+   <defs><pattern id="wrap-${index}" width="10" height="10" patternUnits="userSpaceOnUse"><g fill="white" opacity=".36">${pattern}</g></pattern></defs>
+   <rect x="${left}" y="${top}" width="${width}" height="${71-top}" rx="${round}" fill="${paper}"/>
+   <rect x="${left}" y="${top}" width="${width}" height="${71-top}" rx="${round}" fill="url(#wrap-${index})"/>
+   <path d="M${right-6} ${top+3}h6v${61-top}q0 7-6 7z" fill="${shade}" opacity=".65"/>
+   <rect x="36" y="${top}" width="8" height="${71-top}" fill="${ribbon}"/>
+   <rect x="${left-2}" y="${top}" width="${width+4}" height="8" rx="3" fill="${paper}" stroke="${shade}" stroke-width="1.5"/>
+   <path d="M35 ${top}h10v8H35z" fill="${ribbon}"/>
+   <g transform="translate(0 ${top})"><path d="${bow}" fill="${shine}" stroke="${ribbon}" stroke-width="3" stroke-linejoin="round"/>
+   <ellipse cx="40" cy="0" rx="5" ry="3.5" fill="${ribbon}"/></g>
+   <path class="gift-signal" display="none" d="M6 38l4 4m-6 3 5 2m62-8 4-4m-3 9 5-2" fill="none" stroke="#81273f" stroke-width="2.5" stroke-linecap="round"/>
+ </svg>`;
+}
 function mountGifts(host, next) {
  host.insertAdjacentHTML('beforeend', '<output class="gift-score" aria-live="polite">Score: 0</output><div class="gift-grid"></div>');
  const grid = host.querySelector('.gift-grid');
@@ -237,7 +274,7 @@ function mountGifts(host, next) {
    const gift = document.createElement('button');
    gift.type = 'button';
    gift.setAttribute('aria-label', 'Pakje ' + (i + 1));
-   gift.innerHTML = '<span aria-hidden="true">🎁</span>';
+   gift.innerHTML = giftArt(i);
    grid.append(gift);
  }
  const gifts = Array.from(grid.children);
