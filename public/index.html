@@ -270,11 +270,16 @@ function mountGifts(host, next) {
  let active = null;
  let deadline = 0;
  let timer;
- for (let i = 0; i < 16; i++) {
+ const designs = Array.from({length:16}, (_, i) => i);
+ for (let i = designs.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [designs[i], designs[j]] = [designs[j], designs[i]];
+ }
+ for (const [i, design] of designs.entries()) {
    const gift = document.createElement('button');
    gift.type = 'button';
    gift.setAttribute('aria-label', 'Pakje ' + (i + 1));
-   gift.innerHTML = giftArt(i);
+   gift.innerHTML = giftArt(design);
    grid.append(gift);
  }
  const gifts = Array.from(grid.children);
