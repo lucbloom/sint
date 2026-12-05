@@ -28,11 +28,8 @@ export function makePuzzle(previous) {
     return [fresh[0], ...shuffle(all.filter(value => value !== fresh[0])).slice(0, 2)];
   }
   const axes = [trio(shapes.length, 0), trio(colors.length, 1), shuffle([0,1,2])];
-  // Every attribute follows a constant or a Latin square, until one value is replaced.
-  const constant = Math.floor(Math.random() * 3);
-  const squares = axes.map((values, axis) => {
-    const [a,b,c] = values;
-    if (axis < 2 && axis === constant) return () => a;
+  // Every attribute follows a Latin square until one value is replaced.
+  const squares = axes.map(([a,b,c]) => {
     const rows = shuffle([0,1,2]);
     const cols = shuffle([0,1,2]);
     return (row,col) => [a,b,c][(rows[row] + cols[col]) % 3];
