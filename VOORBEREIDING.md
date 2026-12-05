@@ -31,6 +31,6 @@ Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer ma
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
 en voeren **OZOSNEL** in. Na tien gevangen wiebelpakjes zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van één van hun horloges vinden ze daarna **KERSTMAN**. Daarna printen ze de [blokletterpuzzel](public/print/blokletters.pdf) op twee losse A4-vellen. Samen vormen de vellen **KNECHT**. Vanaf 95% bij de bloem opent de pakjesradar.
 
-De pakjesradar opent camera 05. De eerste tik zet het beeld aan. Na elke drie volgende tikken op de foto wordt de foto scherper en kleurrijker. Na dertien tikken zoeken ze de schoen op de foto.
+Na drie seconden kunnen ze op **Camera openen** tikken. De eerste tik op de ruis zet het beeld aan. Na elke drie volgende tikken op de foto wordt de foto scherper en kleurrijker. Na dertien tikken zoeken ze de schoen op de foto.
 
 Na de straatvraag spreken ze DIGIPIET in. Gebruik voor de finale dezelfde browser op hetzelfde apparaat. Na de camerafoto speelt de luidspreker hun eigen opname af.

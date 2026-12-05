@@ -220,7 +220,7 @@ function waterTrail(id, curve) {
    <use class="droplets" href="#water-${id}"/>
  </svg>`;
 }
-let cleanGifts = () => {};
+let cleanGame = () => {};
 let cleanVoice = () => {};
 function openPage(index) {
  navigation++;
@@ -367,6 +367,21 @@ function mountGifts(host, next) {
  timer = setTimeout(wiggle, 800);
  return () => { clearTimeout(timer); effects.remove(); };
 }
+function cameraEntry(host) {
+ const open = document.createElement('button');
+ open.type = 'button';
+ open.textContent = 'Camera openen';
+ open.disabled = true;
+ host.append(open);
+ const timer = setTimeout(() => { open.disabled = false; }, 3000);
+ open.onclick = () => {
+   if (open.disabled) return;
+   open.remove();
+   mountCamera(host);
+   host.querySelector('.camera-frame').focus({preventScroll:true});
+ };
+ return () => clearTimeout(timer);
+}
 function mountCamera(host) {
  host.insertAdjacentHTML('beforeend', `
    <div class="camera-controls"><output aria-live="polite">Tik om de camera aan te zetten.</output></div>
@@ -454,8 +469,8 @@ function mountCamera(host) {
  image.src = source;
 }
 function render() {
- cleanGifts();
- cleanGifts = () => {};
+ cleanGame();
+ cleanGame = () => {};
  cleanVoice();
  cleanVoice = () => {};
  resetBook();
@@ -471,10 +486,10 @@ function render() {
  get('progress').textContent = (stage.label || stage.record || stage.gifts) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
  get('meter').value = step;
  get('story').innerHTML = stage.story ? '<p>' + stage.story + '</p>' : '';
- if (stage.gifts) cleanGifts = mountGifts(get('story'), () => openPage(step + 1));
+ if (stage.gifts) cleanGame = mountGifts(get('story'), () => openPage(step + 1));
  if (stage.record) cleanVoice = recordVoice(get('story'), () => openPage(step + 1));
  if (stage.speaker) cleanVoice = playVoice(get('story'), () => openPage(1));
- if (stage.camera) { get('scene').hidden = true; mountCamera(get('story')); }
+ if (stage.camera) { get('scene').hidden = true; cleanGame = cameraEntry(get('story')); }
  if (stage.key) {
    const key = document.createElement('div');
    key.className = 'key';
