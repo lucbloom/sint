@@ -1,6 +1,6 @@
 const shapes = [
   ['mijter', 'M5 26V13l3-4 8-7 8 7 3 4v13Z', 'M16 7v15m-6-9h12M6 22h20'],
-  ['pakje', 'M5 11h22v16H5Zm-2-3h26v5H3Z', 'M16 8v19m0-19C5 8 7 0 12 4l4 4c11 0 9-8 4-4Z'],
+  ['pakje', 'M5 11h22v16H5Zm-2-3h26v5H3Z', 'M16 8v19'],
   ['sportschoen', 'M3 19 5 10 10 10 12 14 16 11 22 17 27 18Q30 19 30 22v3Q27 27 21 27H4Q2 26 2 24v-3Z', 'M3 23h18q5 0 8-2M14 15l4-1m-2 4 4-2m-2 4 4-2'],
   ['staf', 'M13.5 32V9c0-6 4-9 9-9 4.7 0 8 3.2 8 7.6 0 4.1-3.1 7.1-6.8 7.1-3.2 0-5.3-2-5.3-4.8 0-2.6 2-4.6 4.6-4.6 1.8 0 3.2 1.1 3.2 2.5 0 1.3-.9 2.2-2.1 2.2-1 0-1.6-.6-1.6-1.4-.7.2-1.1.7-1.1 1.4 0 1.1 1 1.8 2.3 1.8 2.2 0 3.8-1.7 3.8-4.1s-2-4.4-5.1-4.4c-3.2 0-5.4 2.2-5.4 5.7v23Z', 'M15.2 14v15', 'translate(-3 1) rotate(34 16 16)'],
   ['pepernoot', 'M4 20a12 12 0 0 1 24 0q0 6-12 6T4 20Z', 'm11 15 1 1m5-4 1 1m3 5 1 1']
@@ -45,7 +45,10 @@ export function makePuzzle(previous) {
 function picture([shape, color, count]) {
   const [name, outline, detail, transform = ''] = shapes[shape];
   const [tone, fill] = colors[color];
-  const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="${transform}"><path d="${outline}" fill="${fill}" stroke="#3d2439" stroke-width="1.25" stroke-linejoin="round"/><path d="${detail}" stroke="#fff1d5" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></svg>`;
+  const bow = name === 'pakje'
+    ? '<path d="M16 8C8 10 5 5 8 3Q11 1 16 8Q21 1 24 3C27 5 24 10 16 8Z" fill="#ffd04f" stroke="#996016" stroke-width="1.15" stroke-linejoin="round"/>'
+    : '';
+  const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="${transform}"><path d="${outline}" fill="${fill}" stroke="#3d2439" stroke-width="1.25" stroke-linejoin="round"/><path d="${detail}" stroke="#fff1d5" stroke-width="1.8" stroke-linecap="round" fill="none"/>${bow}</g></svg>`;
   return {label: `${count + 1} × ${tone}, ${name}`, icons:icon.repeat(count + 1)};
 }
 
