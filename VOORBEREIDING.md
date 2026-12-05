@@ -22,10 +22,13 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 3. Leg bij de handdoeken een briefje met **LENSOZO**. Achterstevoren wordt dat **OZOSNEL**.
 4. Bouw een grote letter **S** van blokken in de Minecraft-wereld op de Switch.
 5. Zet een contact met de naam **DIGIPIET** in het telefoonboek van opa’s horloge.
-6. Leg de pakjes bij de schoenen bij de voordeur.
+6. Zet de schoen die Piet op de foto vasthoudt naast de kachel. Stop er een briefje in: **“Dat was mijn tussenstop. De rest staat bij de voordeur. — Piet”**
+7. Leg de pakjes bij de schoenen bij de voordeur.
 
 ## Spelverloop
 
 Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na **MIJTER** vinden ze Timors code **27**.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
 en voeren **OZOSNEL** in. Vervolgens zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van opa’s horloge vinden ze daarna **DIGIPIET**. Vanaf 80% bij de bloem opent de pakjesradar.
+
+De pakjesradar opent camera 05. Na elke drie tikken op **Enhance** wordt de foto scherper en kleurrijker. Na twaalf tikken zoeken ze de schoen op de foto.
