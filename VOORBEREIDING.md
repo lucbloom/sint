@@ -7,7 +7,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 > Beste speurneuzen,
 >
-> Mijn pakjesradar zit op slot! Willen jullie me helpen? Houd het gouden briefje nog even dicht.
+> Mijn pakjesradar zit op slot! Willen jullie me helpen? Laat de rode envelop nog even dicht.
 >
 > Ga naar **sinterklaasje.vercel.app**.
 > Beantwoord daar mijn eerste vraag om de radar te starten.
@@ -17,7 +17,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 ## Verstoppen
 
-1. Leg een dichtgevouwen gouden briefje met **Dahlia** erop bij het startbriefje. Schrijf binnenin **OULRYH**. De lettertabel op het scherm maakt daar **MIJTER** van.
+1. Schrijf **OULRYH** op een brief en stop die in een rode envelop. Zet **Dahlia** op de envelop en leg die bij het startbriefje. De lettertabel op het scherm maakt daar **MIJTER** van.
 2. Plak een gouden briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na het letterslot verschijnt het koelkastrijm op het scherm.
 3. Leg bij de handdoeken een briefje met **LENSOZO**. Achterstevoren wordt dat **OZOSNEL**.
 4. Bouw een grote letter **S** van blokken in de Minecraft-wereld op de Switch.
