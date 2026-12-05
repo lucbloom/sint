@@ -8,7 +8,8 @@ const flower = moduleUrl(await read('flower.mjs'));
 const book = moduleUrl(await read('book.mjs'));
 const drawing = moduleUrl((await read('drawing.mjs')).replace("'./flower.mjs'", JSON.stringify(flower)));
 let html = (await read('index.html')).replace('"./drawing.mjs"', JSON.stringify(drawing))
-  .replace('"./book.mjs"', JSON.stringify(book));
+  .replace('"./book.mjs"', JSON.stringify(book))
+  .replace('"./voice.mjs"', JSON.stringify(moduleUrl(await read('voice.mjs'))));
 for (const path of new Set(html.match(/\/art\/[\w-]+\.webp/g))) {
   const bytes = await readFile('public' + path);
   html = html.replaceAll(path, 'data:image/webp;base64,' + bytes.toString('base64'));
