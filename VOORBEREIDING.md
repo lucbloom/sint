@@ -21,7 +21,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 2. Plak een gouden briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na het letterslot verschijnt het koelkastrijm op het scherm.
 3. Leg bij de handdoeken een briefje met **LENSOZO**. Achterstevoren wordt dat **OZOSNEL**.
 4. Bouw een grote letter **S** van blokken in de Minecraft-wereld op de Switch.
-5. Zet een contact met de naam **DIGIPIET** in het telefoonboek van opa’s horloge.
+5. Zet een contact met de naam **KERSTMAN** in het telefoonboek van één van de horloges van de kinderen.
 6. Zet de schoen die Piet op de foto vasthoudt naast de kachel. Stop er een briefje in: **“Dat was mijn tussenstop. De rest staat bij de voordeur. — Piet”**
 7. Leg de pakjes bij de schoenen bij de voordeur.
 
@@ -29,7 +29,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na **MIJTER** vinden ze Timors code **7777**.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
-en voeren **OZOSNEL** in. Na tien gevangen wiebelpakjes zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van opa’s horloge vinden ze daarna **DIGIPIET**. Daarna printen ze de [blokletterpuzzel](public/print/blokletters.pdf) op twee losse A4-vellen. Samen vormen de vellen **KNECHT**. Vanaf 95% bij de bloem opent de pakjesradar.
+en voeren **OZOSNEL** in. Na tien gevangen wiebelpakjes zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van één van hun horloges vinden ze daarna **KERSTMAN**. Daarna printen ze de [blokletterpuzzel](public/print/blokletters.pdf) op twee losse A4-vellen. Samen vormen de vellen **KNECHT**. Vanaf 95% bij de bloem opent de pakjesradar.
 
 De pakjesradar opent camera 05. De eerste tik zet het beeld aan. Na elke drie volgende tikken op de foto wordt de foto scherper en kleurrijker. Na dertien tikken zoeken ze de schoen op de foto.
 
