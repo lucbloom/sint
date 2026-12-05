@@ -242,7 +242,7 @@ function mountCamera(host) {
  frame.style.setProperty('--snow','url(' + grain.toDataURL() + ')');
  const sample = document.createElement('canvas');
  const image = new Image();
- const widths = [9, 20, 52, 140, canvas.width];
+ const widths = [6, 9, 20, 52, 140];
  const last = 3 * (widths.length - 1);
  let taps = 0;
  let powered = false;
