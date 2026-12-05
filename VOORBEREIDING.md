@@ -18,7 +18,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 ## Verstoppen
 
 1. Schrijf **OULRYH** op een brief en stop die in een rode envelop. Zet **Dahlia** op de envelop en leg die bij het startbriefje. De lettertabel op het scherm maakt daar **MIJTER** van.
-2. Plak een briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na het letterslot verschijnt het koelkastrijm op het scherm.
+2. Plak een briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na de SET-puzzel verschijnt het koelkastrijm op het scherm.
 3. Print de [QR-code](public/print/digipiet-qr.pdf) en leg die bij de airfryer.
 4. Leg bij de handdoeken een briefje met **LENSOZO**. Achterstevoren wordt dat **OZOSNEL**.
 5. Bouw een grote letter **S** van blokken in de Minecraft-wereld op de Switch.
@@ -28,7 +28,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 ## Spelverloop
 
-Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na de stemherkenning wijzen ze het afwijkende kaartje in het logicaraster aan. Na **MIJTER** vinden ze Timors code **7777**. Daarna zoeken ze bij de airfryer naar de QR-code en scannen die om de formulefontein te openen.
+Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na de stemherkenning kraken ze het letterslot met **MIJTER**. Daarna wijzen ze het afwijkende kaartje in het logicaraster aan en vinden ze Timors code **7777**. Daarna zoeken ze bij de airfryer naar de QR-code en scannen die om de formulefontein te openen.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
 en voeren **OZOSNEL** in. Na tien gevangen wiebelpakjes zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van één van hun horloges vinden ze daarna **KERSTMAN**. Daarna printen ze de [blokletterpuzzel](public/print/blokletters.pdf) op twee losse A4-vellen. Samen vormen de vellen **KNECHT**. Vanaf 95% bij de bloem opent de pakjesradar.
 
