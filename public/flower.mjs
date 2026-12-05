@@ -1,5 +1,5 @@
 // The drawing uses a fixed grid so fingers, mice and the server share one scale.
-export const requiredCoverage = 90;
+export const requiredCoverage = 95;
 export const size = 128;
 export const outline = [];
 for (let i = 0; i <= 360; i++) {
