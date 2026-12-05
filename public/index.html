@@ -110,9 +110,15 @@ header{font:700 1.5rem Georgia,serif}
 .qr-view{position:relative;margin:12px auto;width:100%;aspect-ratio:4/3;background:#30223e;border-radius:14px;overflow:hidden}
 .qr-view video{display:block;width:100%;height:100%;object-fit:contain}
 .qr-view span{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:48%;aspect-ratio:1;border:2px solid #ffd377;border-radius:10px;pointer-events:none}
+.logic-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px auto;max-width:390px}
+.logic-board button{display:flex;align-items:center;justify-content:center;gap:1px;min-height:60px;margin:0;padding:5px;background:#fff9eb;border:2px solid #dcb878}
+.logic-board svg{display:block;width:30%;max-width:32px;height:auto}
+.logic-board .logic-correct{background:#dff1d9;border-color:#528767;opacity:1}
+.logic-status{min-height:1.5em;margin:8px 0;color:#7e2944;font-weight:700}
 </style>
 <body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
+import {mountLogic} from "./logic.mjs";
 import {scanQr} from "./qr.mjs";
 import {recordVoice,playVoice} from "./voice.mjs";
 import {bookRenderer} from "./book.mjs";
@@ -125,6 +131,7 @@ const secret = 'XGQMYJVPULSNOKZCWHAREBDTIF';
 const stages = [
  {title:'De verdwenen pakjes', story:'Ik blader even door het Grote Boek. Help je me de juiste bladzijde te vinden?', label:'In welke straat woon je?', hint:'Denk aan het straatnaambordje bij jullie huis. Alleen de straatnaam is genoeg.'},
  {title:'Stemherkenning', story:'Leukerhof… daar staat het! <strong>Dahlia en Timor!</strong><br><br>Zeg de naam van DIGIPIET hier voor stemherkenning:', record:true},
+ {title:'Welke hoort er niet bij?', story:'In elke rij én kolom zijn de vormen allemaal gelijk of allemaal verschillend. Voor kleur en aantal geldt hetzelfde. Tik op het ene kaartje dat de regel breekt.', logic:true, hint:'Zoek eerst de rij die niet klopt. Zoek dan de kolom die niet klopt.'},
  {title:'Het letterslot', story:'Timor, jij bent mijn kaartlezer. Dahlia, pak de brief uit de rode envelop! Er staan zes geheime letters op. Los deze code op. De letters geven aan waar ze in veranderen. Of andersom misschien?', key:true, label:'Welk woord krijg je?', hint:'Lees de zes letters op de brief uit de rode envelop van links naar rechts.'},
  {title:'Het rijmraadsel', story:'Timor, mijn typemachine heeft een raadsel voor jou. Lees het hardop!<br><br>Ik brom maar zacht en houd de yoghurtjes koud.<br>Raad eens waar mijn briefje zich schuilhoudt?<br><br>Zoek samen jouw briefje en voer de code in.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Zoek aan de buitenkant van de plek waar de yoghurtjes koud blijven.'},
  {title:'De geheime QR-code', story:'Ik heb een briefje met een QR-code verstopt. Zoek het en scan de code om verder te gaan!', qr:true, hint:'Waar worden de frietjes knapperig met hete lucht?'},
@@ -138,7 +145,7 @@ const stages = [
  {title:'Gesnapt!', story:'Ssst! Pieten willen liever niet op de foto. Ik heb stiekem een digitale foto gemaakt terwijl ze pakjes rondbrachten. Tik om hem scherper te maken.', camera:true},
  {title:'Wie is de slimste piet?', story:'', speaker:true}
 ];
-const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['satellite','📷','✦'],['splash','⛲','💦'],null,['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
+const effects = [['gift','📖','✦'],['gift','🧩','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['satellite','📷','✦'],['splash','⛲','💦'],null,['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
 // Prepare the selected puzzle offscreen, then insert the complete card in one operation.
 const template = document.getElementById('hunt');
 let root = document.importNode(template.content, true);
@@ -147,13 +154,16 @@ const submit = get('form').querySelector('button');
 let step = 0;
 let navigation = 0;
 function addressStep() {
- const page = new URL(location.href).searchParams.get('p');
+ const params = new URL(location.href).searchParams;
+ const page = params.get('p');
+ if (page === '6' && params.get('qr') === '9c73') return stages.findIndex(stage => stage.fountain);
  if (page === null) return null;
  const number = Number(page);
  return /^\d+$/.test(page) && number >= 1 && number <= stages.length ? number - 1 : 0;
 }
 function recordStep(method) {
  const url = new URL(location.href);
+ url.searchParams.delete('qr');
  url.searchParams.set('p', String(step + 1));
  history[method](null, '', url);
  rememberStep();
@@ -489,9 +499,10 @@ function render() {
  get('title').textContent = stage.title;
  const total = stages.length - 2;
  get('meter').max = total;
- get('progress').textContent = (stage.label || stage.record || stage.gifts || stage.qr) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
+ get('progress').textContent = (stage.label || stage.record || stage.gifts || stage.qr || stage.logic) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
  get('meter').value = step;
  get('story').innerHTML = stage.story ? '<p>' + stage.story + '</p>' : '';
+ if (stage.logic) cleanGame = mountLogic(get('story'), () => openPage(step + 1));
  if (stage.qr) cleanGame = scanQr(get('story'), () => openPage(step + 1));
  if (stage.gifts) cleanGame = mountGifts(get('story'), () => openPage(step + 1));
  if (stage.record) cleanVoice = recordVoice(get('story'), () => openPage(step + 1));

@@ -28,7 +28,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 ## Spelverloop
 
-Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na **MIJTER** vinden ze Timors code **7777**. Daarna zoeken ze bij de airfryer naar de QR-code en scannen die om de formulefontein te openen.
+Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na de stemherkenning wijzen ze het afwijkende kaartje in het logicaraster aan. Na **MIJTER** vinden ze Timors code **7777**. Daarna zoeken ze bij de airfryer naar de QR-code en scannen die om de formulefontein te openen.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
 en voeren **OZOSNEL** in. Na tien gevangen wiebelpakjes zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van één van hun horloges vinden ze daarna **KERSTMAN**. Daarna printen ze de [blokletterpuzzel](public/print/blokletters.pdf) op twee losse A4-vellen. Samen vormen de vellen **KNECHT**. Vanaf 95% bij de bloem opent de pakjesradar.
 
