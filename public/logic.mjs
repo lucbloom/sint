@@ -52,7 +52,7 @@ function picture([shape, color, count]) {
   return {label: `${count + 1} × ${tone}, ${name}`, icons:icon.repeat(count + 1)};
 }
 
-export function mountLogic(host, next) {
+export function mountLogic(host, next, burst) {
   const board = document.createElement('div');
   board.className = 'logic-board';
   const status = document.createElement('p');
@@ -77,8 +77,11 @@ export function mountLogic(host, next) {
         }
         status.textContent = 'Gevonden!';
         choice.classList.add('logic-correct');
+        choice.insertAdjacentHTML('beforeend','<span class="logic-check" aria-hidden="true">✓</span>');
+        const {left, top, width, height} = choice.getBoundingClientRect();
+        burst(left + width / 2, top + height / 2);
         for (const tile of board.children) tile.disabled = true;
-        timer = setTimeout(next, 650);
+        timer = setTimeout(next, 3100);
       };
       return choice;
     }));

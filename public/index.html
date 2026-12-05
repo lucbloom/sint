@@ -113,6 +113,8 @@ header{font:700 1.5rem Georgia,serif}
 .logic-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px auto;max-width:390px}
 .logic-board button{display:flex;align-items:center;justify-content:center;gap:1px;min-height:60px;margin:0;padding:5px;background:#fff9eb;border:2px solid #dcb878}
 .logic-board svg{display:block;width:30%;max-width:32px;height:auto}
+.logic-board button{position:relative}
+.logic-check{position:absolute;right:4px;top:3px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#167043;color:white;font:900 17px/1 system-ui}
 .logic-board .logic-correct{background:#dff1d9;border-color:#528767;opacity:1}
 .logic-status{min-height:1.5em;margin:8px 0;color:#7e2944;font-weight:700}
 </style>
@@ -280,28 +282,7 @@ function giftArt(index) {
    <ellipse cx="40" cy="0" rx="5" ry="3.5" fill="${ribbon}"/></g>
  </svg>`;
 }
-function mountGifts(host, next) {
- host.insertAdjacentHTML('beforeend', '<output class="gift-score" aria-live="polite">Score: 0</output><div class="gift-grid"></div>');
- const grid = host.querySelector('.gift-grid');
- const scoreLabel = host.querySelector('.gift-score');
- let score = 0;
- let active = null;
- let previousGift = null;
- let deadline = 0;
- let timer;
- const designs = Array.from({length:16}, (_, i) => i);
- for (let i = designs.length - 1; i > 0; i--) {
-   const j = Math.floor(Math.random() * (i + 1));
-   [designs[i], designs[j]] = [designs[j], designs[i]];
- }
- for (const [i, design] of designs.entries()) {
-   const gift = document.createElement('button');
-   gift.type = 'button';
-   gift.setAttribute('aria-label', 'Pakje ' + (i + 1));
-   gift.innerHTML = giftArt(design);
-   grid.append(gift);
- }
- const gifts = Array.from(grid.children);
+function celebrationEffects() {
  const effects = document.createElement('div');
  effects.className = 'gift-effects';
  effects.setAttribute('aria-hidden', 'true');
@@ -347,6 +328,31 @@ function mountGifts(host, next) {
      bit.animate(frames, {duration:(rise + fall) * 1000}).onfinish = () => bit.remove();
    }
  }
+ return {particle, burst, remove:() => effects.remove()};
+}
+function mountGifts(host, next) {
+ host.insertAdjacentHTML('beforeend', '<output class="gift-score" aria-live="polite">Score: 0</output><div class="gift-grid"></div>');
+ const grid = host.querySelector('.gift-grid');
+ const scoreLabel = host.querySelector('.gift-score');
+ let score = 0;
+ let active = null;
+ let previousGift = null;
+ let deadline = 0;
+ let timer;
+ const designs = Array.from({length:16}, (_, i) => i);
+ for (let i = designs.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [designs[i], designs[j]] = [designs[j], designs[i]];
+ }
+ for (const [i, design] of designs.entries()) {
+   const gift = document.createElement('button');
+   gift.type = 'button';
+   gift.setAttribute('aria-label', 'Pakje ' + (i + 1));
+   gift.innerHTML = giftArt(design);
+   grid.append(gift);
+ }
+ const gifts = Array.from(grid.children);
+ const {particle, burst, remove} = celebrationEffects();
  function wiggle() {
    const candidates = gifts.filter(gift => gift !== previousGift);
    active = candidates[Math.floor(Math.random() * candidates.length)];
@@ -381,7 +387,7 @@ function mountGifts(host, next) {
    }
  };
  timer = setTimeout(wiggle, 800);
- return () => { clearTimeout(timer); effects.remove(); };
+ return () => { clearTimeout(timer); remove(); };
 }
 function cameraEntry(host) {
  const open = document.createElement('button');
@@ -502,7 +508,11 @@ function render() {
  get('progress').textContent = (stage.label || stage.record || stage.gifts || stage.qr || stage.logic) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
  get('meter').value = step;
  get('story').innerHTML = stage.story ? '<p>' + stage.story + '</p>' : '';
- if (stage.logic) cleanGame = mountLogic(get('story'), () => openPage(step + 1));
+ if (stage.logic) {
+   const {burst, remove} = celebrationEffects();
+   const stop = mountLogic(get('story'), () => openPage(step + 1), burst);
+   cleanGame = () => { stop(); remove(); };
+ }
  if (stage.qr) cleanGame = scanQr(get('story'), () => openPage(step + 1));
  if (stage.gifts) cleanGame = mountGifts(get('story'), () => openPage(step + 1));
  if (stage.record) cleanVoice = recordVoice(get('story'), () => openPage(step + 1));
