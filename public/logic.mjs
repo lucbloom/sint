@@ -20,25 +20,32 @@ function shuffle(values) {
 }
 
 export function makePuzzle(previous) {
-  const previousPool = (axis) => Array.from(new Set(previous?.cards.map(card => card[axis]) ?? []));
-  function trio(size, axis) {
-    const old = previousPool(axis);
-    const all = Array.from({length:size}, (_, i) => i);
-    const fresh = shuffle(all.filter(value => !old.includes(value)));
-    return [fresh[0], ...shuffle(all.filter(value => value !== fresh[0])).slice(0, 2)];
-  }
-  const axes = [trio(shapes.length, 0), trio(colors.length, 1), shuffle([0,1,2])];
-  // Every attribute follows a Latin square until one value is replaced.
-  const squares = axes.map(([a,b,c]) => {
+  const [rowAxis, columnAxis] = shuffle([0,1,2]);
+  const odd = shuffle(Array.from({length:9}, (_, i) => i).filter(i => i !== previous?.odd))[0];
+  const row = Math.floor(odd / 3);
+  const column = odd % 3;
+  const cards = Array.from({length:9}, () => []);
+  for (const [axis, size] of [shapes.length, colors.length, 4].entries()) {
+    const hasError = axis === rowAxis || axis === columnAxis;
+    const pool = shuffle(Array.from({length:size}, (_, i) => i));
+    if (axis === 2 && !hasError) pool.splice(pool.indexOf(3), 1);
+    const old = new Set(previous?.cards.map(card => card[axis]));
+    const fresh = pool.find(value => !old.has(value));
+    if (fresh !== undefined) pool.unshift(...pool.splice(pool.indexOf(fresh), 1));
     const rows = shuffle([0,1,2]);
     const cols = shuffle([0,1,2]);
-    return (row,col) => [a,b,c][(rows[row] + cols[col]) % 3];
-  });
-  const cards = Array.from({length:9}, (_, i) => squares.map(square => square(Math.floor(i/3), i%3)));
-  const odd = shuffle(cards.map((_, i) => i).filter(i => i !== previous?.odd))[0];
-  const changed = Math.floor(Math.random() * axes.length);
-  const before = cards[odd][changed];
-  cards[odd][changed] = axes[changed].find(value => value !== before);
+    for (const [i, card] of cards.entries()) card.push(pool[(rows[Math.floor(i/3)] + cols[i%3]) % 3]);
+
+    if (hasError) {
+      // Copy a value from the perpendicular line, then replace its source
+      // with a fourth value. Only the intended line gets a duplicate.
+      const source = axis === rowAxis
+        ? ((row + 1 + Math.floor(Math.random() * 2)) % 3) * 3 + column
+        : row * 3 + (column + 1 + Math.floor(Math.random() * 2)) % 3;
+      cards[odd][axis] = cards[source][axis];
+      cards[source][axis] = pool[3];
+    }
+  }
   return {cards, odd};
 }
 
