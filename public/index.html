@@ -94,19 +94,18 @@ header{font:700 1.5rem Georgia,serif}
 .voice-small{display:block;width:auto;margin:8px auto;font-size:.86rem;background:#685469}.voice-speaker{background:linear-gradient(to right,#cf6384 var(--played,0%),#8c2145 var(--played,0%));display:block;width:120px;height:120px;margin:20px auto;font-size:3.5rem;border-radius:50%}button[hidden]{display:none}
 .gift-score{display:block;text-align:center;font-weight:800;margin:12px 0}
 .gift-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:360px;margin:0 auto}
-.gift-effects{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gift-effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9999}
 .gift-effects i{position:absolute;display:block}
 .gift-miss{color:#c12037;font:900 34px/1 system-ui;text-shadow:0 1px 3px white;translate:-50% -50%}
-.gift-confetti{width:7px;height:4px;border-radius:1px}
+.gift-confetti{width:11px;height:6px;border-radius:1px}
 .gift-grid button{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-tap-highlight-color:transparent}
 .gift-grid svg{display:block;width:94%;height:auto;overflow:visible;transform-origin:50% 88.75%}
 .gift-grid .moving svg{animation:pakje-wiebelt .85s ease-in-out}
 @keyframes pakje-wiebelt{
  0%,100%{transform:rotate(0deg)}
- 18%,58%{transform:rotate(-13deg)}
- 38%,78%{transform:rotate(12deg)}
+ 18%,58%{transform:rotate(-21deg)}
+ 38%,78%{transform:rotate(19deg)}
 }
-@media(prefers-reduced-motion:reduce){.gift-grid .moving svg{animation:none}.gift-grid .moving .gift-signal{display:inline}}
 </style>
 <body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
@@ -263,7 +262,6 @@ function giftArt(index) {
    <path d="M35 ${top}h10v8H35z" fill="${ribbon}"/>
    <g transform="translate(0 ${top})"><path d="${bow}" fill="${shine}" stroke="${ribbon}" stroke-width="3" stroke-linejoin="round"/>
    <ellipse cx="40" cy="0" rx="5" ry="3.5" fill="${ribbon}"/></g>
-   <path class="gift-signal" display="none" d="M6 38l4 4m-6 3 5 2m62-8 4-4m-3 9 5-2" fill="none" stroke="#81273f" stroke-width="2.5" stroke-linecap="round"/>
  </svg>`;
 }
 function mountGifts(host, next) {
@@ -272,6 +270,7 @@ function mountGifts(host, next) {
  const scoreLabel = host.querySelector('.gift-score');
  let score = 0;
  let active = null;
+ let previousGift = null;
  let deadline = 0;
  let timer;
  const designs = Array.from({length:16}, (_, i) => i);
@@ -290,7 +289,7 @@ function mountGifts(host, next) {
  const effects = document.createElement('div');
  effects.className = 'gift-effects';
  effects.setAttribute('aria-hidden', 'true');
- grid.append(effects);
+ document.body.append(effects);
  function particle(className, x, y) {
    const piece = document.createElement('i');
    piece.className = className;
@@ -301,24 +300,26 @@ function mountGifts(host, next) {
  }
  function burst(x, y) {
    const colors = ['#ffc634','#d52c52','#3185cf','#29966d','#a454cb'];
-   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   for (let i = 0; i < 20; i++) {
-     const angle = (i + Math.random()) * Math.PI / 10;
-     const radius = reduced ? 14 : 28 + Math.random() * 43;
+   const spread = Math.min(540, Math.min(innerWidth, innerHeight) * .85);
+   for (let i = 0; i < 54; i++) {
+     const angle = (i + Math.random()) * 2 * Math.PI / 54;
+     const radius = spread * (.28 + Math.random() * .72);
      const dx = Math.cos(angle) * radius;
-     const dy = Math.sin(angle) * radius;
+     const dy = Math.sin(angle) * radius - spread * .25;
+     const spin = 160 + Math.random() * 440;
      const bit = particle('gift-confetti', x, y);
      bit.style.background = colors[i % colors.length];
-     const outward = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + i * 31 + 'deg)';
      bit.animate([
-       {transform: reduced ? outward : 'scale(.5)'},
-       {transform: outward, opacity:1, offset:.55},
-       {transform: reduced ? outward : 'translate(' + dx * 1.2 + 'px,' + (dy + 20) + 'px) rotate(' + i * 47 + 'deg)', opacity:0}
-     ], {duration: reduced ? 240 : 540 + Math.random() * 140, easing:'ease-out'}).onfinish = () => bit.remove();
+       {transform:'scale(.4)', opacity:1},
+       {transform:`translate(${dx}px,${dy}px) rotate(${spin}deg)`, opacity:1, offset:.55},
+       {transform:`translate(${dx * 1.24}px,${dy + spread * .55}px) rotate(${spin * 2}deg)`, opacity:0}
+     ], {duration:850 + Math.random() * 400, easing:'ease-out'}).onfinish = () => bit.remove();
    }
  }
  function wiggle() {
-   active = gifts[Math.floor(Math.random() * gifts.length)];
+   const candidates = gifts.filter(gift => gift !== previousGift);
+   active = candidates[Math.floor(Math.random() * candidates.length)];
+   previousGift = active;
    const gift = active;
    gift.classList.add('moving');
    deadline = performance.now() + 850 + 300;
@@ -330,12 +331,11 @@ function mountGifts(host, next) {
  grid.onclick = event => {
    const gift = event.target.closest('button');
    if (score === 10) return;
-   const bounds = grid.getBoundingClientRect();
-   const box = gift?.getBoundingClientRect() ?? bounds;
-   const x = box.left + box.width / 2 - bounds.left;
-   const y = box.top + box.height / 2 - bounds.top;
+   const box = (gift ?? grid).getBoundingClientRect();
+   const x = box.left + box.width / 2;
+   const y = box.top + box.height / 2;
    if (!gift || gift !== active || performance.now() > deadline) {
-     const mark = particle('gift-miss', event.detail ? event.clientX - bounds.left : x, event.detail ? event.clientY - bounds.top : y);
+     const mark = particle('gift-miss', event.detail ? event.clientX : x, event.detail ? event.clientY : y);
      mark.textContent = '×';
      mark.animate([{opacity:1}, {opacity:1, offset:.6}, {opacity:0}], 400).onfinish = () => mark.remove();
      return;
@@ -346,11 +346,11 @@ function mountGifts(host, next) {
    if (score === 10) {
      clearTimeout(timer);
      gift.classList.remove('moving');
-     timer = setTimeout(next, 800);
+     timer = setTimeout(next, 1250);
    }
  };
  timer = setTimeout(wiggle, 800);
- return () => clearTimeout(timer);
+ return () => { clearTimeout(timer); effects.remove(); };
 }
 function mountCamera(host) {
  host.insertAdjacentHTML('beforeend', `
