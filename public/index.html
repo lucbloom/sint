@@ -612,6 +612,15 @@ resetCorner.tabIndex = -1;
 resetCorner.setAttribute('aria-hidden', 'true');
 document.body.append(resetCorner);
 let resetTaps = 0;
+function resetCornerCount() {
+ resetTaps = 0;
+}
+document.addEventListener('pointerdown', event => {
+ if (!resetCorner.contains(event.target)) resetCornerCount();
+}, true);
+document.addEventListener('scroll', resetCornerCount, {capture:true, passive:true});
+document.addEventListener('keydown', resetCornerCount, true);
+window.addEventListener('popstate', resetCornerCount);
 resetCorner.onclick = () => {
  if (++resetTaps !== 10) return;
  cleanVoice();
