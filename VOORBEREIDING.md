@@ -31,6 +31,6 @@ Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer ma
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
 en voeren **OZOSNEL** in. Vervolgens zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van opa’s horloge vinden ze daarna **DIGIPIET**. Vanaf 80% bij de bloem opent de pakjesradar.
 
-De pakjesradar opent camera 05. Na elke drie tikken op **Enhance** wordt de foto scherper en kleurrijker. Na twaalf tikken zoeken ze de schoen op de foto.
+De pakjesradar opent camera 05. Na elke drie tikken op de foto wordt de foto scherper en kleurrijker. Na twaalf tikken zoeken ze de schoen op de foto.
 
 Na de straatvraag spreken ze DIGIPIET in. Gebruik voor de finale dezelfde browser op hetzelfde apparaat. Na de camerafoto speelt de luidspreker hun eigen opname af.

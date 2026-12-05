@@ -1,5 +1,6 @@
 <!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Digipiet en de verdwenen pakjes</title>
 <style>
+html,body{touch-action:manipulation}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#3e346c,#17132e 65%);color:#30223e;font:1.1rem/1.5 system-ui,sans-serif}main{width:min(100%,550px);background:#fff1d5;padding:clamp(20px,5vw,40px);border:3px solid #eac471;border-radius:28px;box-shadow:0 12px 0 #0d0b20,0 0 65px #ebbd6d33}header{display:flex;align-items:center;gap:12px;color:#75353b;font-weight:800}.seal{display:grid;place-items:center;width:54px;height:54px;background:#a52942;border-radius:50%;box-shadow:inset 0 0 0 4px #db6573;color:white;font-size:30px}h1{font:700 clamp(2.15rem,8vw,3.55rem)/.98 Georgia,serif;margin:22px 0 15px;color:#711e37}p{margin:.7em 0}#progress{margin-left:auto;font-size:.85rem}form{margin:18px 0 0}label{display:block;font-weight:750;margin-bottom:6px}input,button{font:inherit;border-radius:12px;padding:11px 14px;width:100%}input{border:2px solid #a99084;background:#fffdf6;color:inherit}button{margin-top:9px;border:0;background:#8c2145;color:white;font-weight:800;cursor:pointer}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #5943ba;outline-offset:3px}details{margin-top:10px}summary{cursor:pointer;color:#6e3153;font-weight:650}.key{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font:700 .85rem monospace}.key span{padding:4px;background:#f2dcb9;border-radius:4px}#feedback{color:#812438}#feedback:empty{display:none}footer{margin-top:25px;text-align:center;color:#ffdb83;letter-spacing:1em}progress{display:block;width:100%;height:8px;accent-color:#a52942;margin-top:15px}
 
 #scene{position:relative;height:98px;margin-top:14px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#302246;color:#ffe39f}
@@ -65,7 +66,7 @@ header{font:700 1.5rem Georgia,serif}
  body{padding-top:max(24px,env(safe-area-inset-top,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:var(--toolbar-room);padding-left:max(34px,env(safe-area-inset-left,0px))}
 }
 
-.camera-frame{margin:0 auto;width:min(100%,360px);position:relative;background:#121722;border:4px solid #322943;border-radius:12px;overflow:hidden}
+.camera-frame{display:block;padding:0;appearance:none;margin:0 auto;width:min(100%,360px);position:relative;background:#121722;border:4px solid #322943;border-radius:12px;overflow:hidden}
 .camera-frame canvas{display:block;width:100%;height:auto;aspect-ratio:3/4}
 .camera-frame::before,.camera-frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--noise,1)}
 .camera-frame::before{background:repeating-linear-gradient(0deg,#0007 0 1px,transparent 1px 3px,#fff2 3px 4px),var(--grain);animation:vhs-grain .18s steps(2) infinite}
@@ -76,7 +77,7 @@ header{font:700 1.5rem Georgia,serif}
 @media(prefers-reduced-motion:reduce){.camera-frame::before,.camera-frame::after{animation:none}.camera-frame::after{top:62%}}
 .camera-frame small{z-index:1;position:absolute;top:8px;left:8px;color:white;background:#10171ecc;padding:3px 8px;border-radius:4px;font:700 .8rem monospace}
 .camera-controls{display:flex;align-items:center;gap:12px;margin:10px auto;width:min(100%,360px)}
-.camera-controls button{margin:0;flex:1;touch-action:manipulation}
+.camera-frame:disabled{opacity:1;cursor:default}
 .camera-controls output{font:700 .9rem monospace;white-space:nowrap}
 .voice-small{display:block;width:auto;margin:8px auto;font-size:.86rem;background:#685469}.voice-speaker{display:block;width:120px;height:120px;margin:20px auto;font-size:3.5rem;border-radius:50%}button[hidden]{display:none}
 </style>
@@ -100,7 +101,7 @@ const stages = [
  {title:'Blokkenpost van Piet', story:'Piet heeft iets gebouwd! Open Minecraft op de Nintendo Switch en zoek de grote letter die hij van blokken heeft gemaakt.', label:'Welke letter heeft Piet achtergelaten?', hint:'Loop een stukje achteruit, zodat je alle blokken tegelijk kunt zien.'},
  {title:'Het horloge van opa', story:'Het horloge van opa bevat de volgende hint!', label:'Welke naam heeft Piet achtergelaten?', hint:'Kijk in zijn telefoonboek!'},
  {title:'Het bloemenstempel', story:'De pakjesradar mist zijn laatste stempel. Trek het grijze bloempje over met je vinger of muis.', flower:true, label:'Bloemenstempel', hint:'Je mag je vinger optillen en bij een ander blaadje verder tekenen.'},
- {title:'Betrapt bij de kachel', story:'De pakjesradar heeft vannacht iets opgenomen. Tik op Enhance om te zien wie er bij de kachel was!', camera:true},
+ {title:'Betrapt!', story:'De pakjesradar heeft vannacht iets opgenomen. Tik op de foto om te ontdekken wie er was!', camera:true},
  {title:'Wie is de slimste piet?', story:'', speaker:true}
 ];
 const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎮','✦'],['gift','⌚','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
@@ -201,13 +202,12 @@ function openPage(index) {
 }
 function mountCamera(host) {
  host.insertAdjacentHTML('beforeend', `
-   <div class="camera-controls"><button type="button" disabled>Enhance</button><output aria-live="polite">Laden…</output></div>
-   <div class="camera-frame"><canvas width="864" height="1152" role="img" aria-label="Korrelige nachtopname bij de kachel"></canvas><small>● CAM 05 · 02:13</small></div>
-   <p class="camera-clue" hidden>Betrapt! In welke schoen stopt Piet iets? Zoek die schoen bij de kachel en kijk erin.</p><button type="button" class="camera-next" hidden>De laatste vraag</button>`);
+   <div class="camera-controls"><output aria-live="polite">Laden…</output></div>
+   <button type="button" class="camera-frame" aria-label="Tik om de nachtopname scherper te maken" disabled><canvas width="864" height="1152"></canvas><small>● CAM 05 · 02:13</small></button>
+   <p class="camera-clue" hidden>Betrapt! In welke schoen stopt Piet iets? Zoek die schoen en kijk erin.</p><button type="button" class="camera-next" hidden>De laatste vraag</button>`);
  const next = host.querySelector('.camera-next');
  next.onclick = () => openPage(step + 1);
  const canvas = host.querySelector('canvas');
- const button = host.querySelector('button');
  const status = host.querySelector('output');
  const ctx = canvas.getContext('2d');
  const frame = host.querySelector('.camera-frame');
@@ -241,28 +241,28 @@ function mountCamera(host) {
    if (taps % 3 === 0) paint();
    if (taps === last) {
      status.textContent = 'Beeld hersteld';
-     button.hidden = true;
-     canvas.setAttribute('aria-label','Piet stopt een pakje in de schoen naast de kachel.');
+     frame.disabled = true;
+     frame.setAttribute('aria-label','Piet stopt een pakje in een schoen.');
      host.querySelector('.camera-clue').hidden = next.hidden = false;
    } else {
      status.textContent = (taps % 3) + ' / 3';
    }
  }
  const source = '/camera/nachtopname.webp';
- button.onclick = () => {
+ frame.onclick = () => {
    if (!image.naturalWidth) {
-     button.disabled = true;
+     frame.disabled = true;
      status.textContent = 'Laden…';
      image.src = source;
      return;
    }
    if (taps < last) { taps++; update(); }
  };
- image.onload = () => { button.textContent = 'Enhance'; update(); button.disabled = false; };
+ image.onload = () => { frame.setAttribute('aria-label','Tik om de nachtopname scherper te maken'); update(); frame.disabled = false; };
  image.onerror = () => {
-   status.textContent = 'Laden mislukt';
-   button.disabled = false;
-   button.textContent = 'Opnieuw laden';
+   status.textContent = 'Tik op de foto om opnieuw te laden.';
+   frame.disabled = false;
+   frame.setAttribute('aria-label','Foto opnieuw laden');
  };
  image.src = source;
 }
