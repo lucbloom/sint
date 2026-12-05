@@ -52,9 +52,16 @@ button:disabled{opacity:.65;cursor:wait}
 @media(prefers-reduced-motion:reduce){.flower-check{animation:none}.flower-check i{display:none}}
 .flower canvas{display:block;width:100%;aspect-ratio:1;margin:auto;background:#fffaf0;border-radius:18px;touch-action:none;cursor:crosshair}.flower button{background:#65546b}
 
-body{position:relative;isolation:isolate;padding:24px 16px 24px 34px}
-/* Keep the tiled scenery behind the viewport, including the elastic scroll margins. */
-body::before,body::after{content:"";position:fixed;inset:-100vh 0;inset:-100lvh 0;pointer-events:none;z-index:-1}
+body{
+ position:relative;isolation:isolate;
+ --page-top:24px;
+ --scenery-above:max(1800px,250svh);
+ --scenery-below:max(1800px,250svh);
+ padding:calc(var(--scenery-above) + var(--page-top)) 16px var(--scenery-below) 34px;
+}
+main{scroll-margin-top:var(--page-top)}
+/* The scrollable document includes the scenery above and below the puzzle. */
+body::before,body::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
 body::before{
  background:url("/art/strooigoed.webp") repeat 0 0/295px 245px,
             radial-gradient(ellipse at 38% 40%,#76506d 0%,transparent 53%),
@@ -66,7 +73,7 @@ body>div{width:min(100%,550px);min-width:0}
 header .mijter{width:53px;height:60px;object-fit:contain;transform:rotate(-8deg);filter:drop-shadow(1px 3px 1px #71213928)}
 header{font:700 1.5rem Georgia,serif}
 #progress{font:700 .85rem system-ui,sans-serif}
-@media(min-width:720px){body::after{left:max(20px,calc(50% - 330px));width:47px;background-size:47px 284px}body{padding:28px}}
+@media(min-width:720px){body::after{left:max(20px,calc(50% - 330px));width:47px;background-size:47px 284px}body{--page-top:28px;padding-inline:28px}}
 
 #book{width:min(95%,310px);height:auto;aspect-ratio:420/297;margin:22px auto 16px;position:relative;perspective:680px;background:#913149;border:4px solid #832841;border-bottom:7px solid #68263c;border-radius:8px;box-shadow:0 5px 8px #47273230;font-family:Georgia,serif}
 #book[hidden]{display:none}
@@ -78,7 +85,7 @@ header{font:700 1.5rem Georgia,serif}
 /* Leave a scrollable landing area above floating mobile browser controls. */
 @media (any-pointer:coarse) {
  :root{--toolbar-room:calc(76px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:var(--toolbar-room)}
- body{padding-top:max(24px,env(safe-area-inset-top,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:var(--toolbar-room);padding-left:max(34px,env(safe-area-inset-left,0px))}
+ body{--page-top:max(24px,env(safe-area-inset-top,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(var(--scenery-below) + var(--toolbar-room));padding-left:max(34px,env(safe-area-inset-left,0px))}
 }
 
 .camera-frame{display:block;padding:0;appearance:none;margin:0 auto;width:min(100%,360px);position:relative;background:#121722;border:4px solid #322943;border-radius:12px;overflow:hidden}
@@ -674,6 +681,7 @@ get('form').addEventListener('submit', async event => {
 render();
 template.replaceWith(root);
 root = document;
+if (window.scrollY === 0) document.querySelector("main").scrollIntoView({block:"start"});
 if (step === 1) playBook();
 
 const resetCorner = document.createElement('button');
