@@ -107,9 +107,13 @@ header{font:700 1.5rem Georgia,serif}
  18%,58%{transform:rotate(-7deg)}
  38%,78%{transform:rotate(6.33deg)}
 }
+.qr-view{position:relative;margin:12px auto;width:100%;aspect-ratio:4/3;background:#30223e;border-radius:14px;overflow:hidden}
+.qr-view video{display:block;width:100%;height:100%;object-fit:contain}
+.qr-view span{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:48%;aspect-ratio:1;border:2px solid #ffd377;border-radius:10px;pointer-events:none}
 </style>
 <body><template id="hunt"><div><main><header><img class="mijter" src="/art/mijter.webp" alt="" width="53" height="60"> Digipiet <span id="progress"></span></header><progress id="meter" max="8" value="0" aria-label="Voortgang"></progress><h1 id="title" tabindex="-1"></h1><div id="book"><div class="book-page book-left" aria-hidden="true"><span class="book-type">Het Grote<br>Boek</span></div><div class="book-page"><span id="book-names"></span></div><canvas class="book-sheet" aria-hidden="true"></canvas></div><div id="scene" hidden aria-hidden="true"><span class="prop"></span><span class="action"></span></div><div id="story"></div><form id="form"><label for="answer" id="label"></label><input id="answer" required autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Controleer mijn code</button></form><p role="status" id="feedback"></p><details id="hint"><summary>Een hint van Digipiet</summary><p id="hinttext"></p></details></main><footer aria-hidden="true">✦ ✧ ✦</footer></div></template>
 <script type="module">
+import {scanQr} from "./qr.mjs";
 import {recordVoice,playVoice} from "./voice.mjs";
 import {bookRenderer} from "./book.mjs";
 import {drawFlower} from "./drawing.mjs";
@@ -123,6 +127,7 @@ const stages = [
  {title:'Stemherkenning', story:'Leukerhof… daar staat het! <strong>Dahlia en Timor!</strong><br><br>Zeg de naam van DIGIPIET hier voor stemherkenning:', record:true},
  {title:'Het letterslot', story:'Timor, jij bent mijn kaartlezer. Dahlia, pak de brief uit de rode envelop! Er staan zes geheime letters op. Los deze code op. De letters geven aan waar ze in veranderen. Of andersom misschien?', key:true, label:'Welk woord krijg je?', hint:'Lees de zes letters op de brief uit de rode envelop van links naar rechts.'},
  {title:'Het rijmraadsel', story:'Timor, mijn typemachine heeft een raadsel voor jou. Lees het hardop!<br><br>Ik brom maar zacht en houd de yoghurtjes koud.<br>Raad eens waar mijn briefje zich schuilhoudt?<br><br>Zoek samen jouw briefje en voer de code in.', label:'Welk getal staat op het briefje?', numeric:true, hint:'Zoek aan de buitenkant van de plek waar de yoghurtjes koud blijven.'},
+ {title:'De geheime QR-code', story:'Ik heb een briefje met een QR-code verstopt. Zoek het en scan de code om verder te gaan!', qr:true, hint:'Waar worden de frietjes knapperig met hete lucht?'},
  {title:'De formulefontein', story:'In de kluis staat een betoverde fontein! Volg de kleuren van boven naar beneden. Welk getal komt er uit bij het witte vak met 8?', fountain:true, label:'Het antwoord bij 8', numeric:true, hint:'Begin bij blauw. Wat zou de fontein met 2 kunnen doen om er 3 van te maken? Probeer hetzelfde bij rood en groen.'},
  {title:'Een spoor van hoefjes', story:'De fontein spat van plezier! Zoek waar je na het douchen iets zachts pakt om je af te drogen. Daar ligt een briefje van Digipiet.', label:'Welke naam staat er verstopt op het briefje?', hint:'Wie hoor je op pakjesavond met zijn hoeven op het dak?'},
  {title:'De wiebelpakjes', story:'Ssst… daar wiebelt een pakje! Tik erop om een punt te scoren. Verzamel 10 punten.', gifts:true},
@@ -133,7 +138,7 @@ const stages = [
  {title:'Gesnapt!', story:'Ssst! Pieten willen liever niet op de foto. Ik heb stiekem een digitale foto gemaakt terwijl ze pakjes rondbrachten. Tik om hem scherper te maken.', camera:true},
  {title:'Wie is de slimste piet?', story:'', speaker:true}
 ];
-const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],null,['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
+const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['satellite','📷','✦'],['splash','⛲','💦'],null,['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
 // Prepare the selected puzzle offscreen, then insert the complete card in one operation.
 const template = document.getElementById('hunt');
 let root = document.importNode(template.content, true);
@@ -484,9 +489,10 @@ function render() {
  get('title').textContent = stage.title;
  const total = stages.length - 2;
  get('meter').max = total;
- get('progress').textContent = (stage.label || stage.record || stage.gifts) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
+ get('progress').textContent = (stage.label || stage.record || stage.gifts || stage.qr) ? `Slot ${step + 1} van ${total}` : `${total} van ${total} open`;
  get('meter').value = step;
  get('story').innerHTML = stage.story ? '<p>' + stage.story + '</p>' : '';
+ if (stage.qr) cleanGame = scanQr(get('story'), () => openPage(step + 1));
  if (stage.gifts) cleanGame = mountGifts(get('story'), () => openPage(step + 1));
  if (stage.record) cleanVoice = recordVoice(get('story'), () => openPage(step + 1));
  if (stage.speaker) cleanVoice = playVoice(get('story'), () => openPage(1));
@@ -526,7 +532,8 @@ function render() {
    get('story').append(pad);
    drawFlower(pad, (complete, cells) => { drawing = cells; flowerComplete = complete; submit.disabled = sending || !complete; });
  }
- get('form').hidden = get('hint').hidden = !stage.label;
+ get('form').hidden = !stage.label;
+ get('hint').hidden = !stage.hint;
  get('label').textContent = stage.label || '';
  get('hinttext').textContent = stage.hint || '';
  get('hint').open = false;
