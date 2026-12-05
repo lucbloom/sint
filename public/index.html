@@ -93,7 +93,11 @@ header{font:700 1.5rem Georgia,serif}
 .record.verified{background:#e2f5df;color:#16552b;border:2px solid #63a774}.record.verified::before{content:"✓";display:inline-grid;place-items:center;width:1.55em;height:1.55em;margin-right:.55em;border-radius:50%;background:#c2e8c1;color:#147233;font-weight:900}.record + [role=status]:empty{display:none}
 .voice-small{display:block;width:auto;margin:8px auto;font-size:.86rem;background:#685469}.voice-speaker{display:block;width:120px;height:120px;margin:20px auto;font-size:3.5rem;border-radius:50%}button[hidden]{display:none}
 .gift-score{display:block;text-align:center;font-weight:800;margin:12px 0}
-.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:360px;margin:0 auto}
+.gift-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:360px;margin:0 auto}
+.gift-effects{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gift-effects i{position:absolute;display:block}
+.gift-miss{color:#c12037;font:900 34px/1 system-ui;text-shadow:0 1px 3px white;translate:-50% -50%}
+.gift-confetti{width:7px;height:4px;border-radius:1px}
 .gift-grid button{display:grid;place-items:center;aspect-ratio:1;margin:0;padding:0;background:#f8e6c6;color:#382332;border:1px solid #d5af76;font-size:clamp(26px,8vw,42px);line-height:1;border-radius:12px}
 .gift-grid .moving span{animation:pakje-wiebelt .85s ease-in-out}
 @keyframes pakje-wiebelt{15%,55%{transform:translateY(-4px) rotate(-17deg)}35%,75%{transform:translateY(-2px) rotate(17deg)}}
@@ -236,8 +240,39 @@ function mountGifts(host, next) {
    gift.innerHTML = '<span aria-hidden="true">🎁</span>';
    grid.append(gift);
  }
+ const gifts = Array.from(grid.children);
+ const effects = document.createElement('div');
+ effects.className = 'gift-effects';
+ effects.setAttribute('aria-hidden', 'true');
+ grid.append(effects);
+ function particle(className, x, y) {
+   const piece = document.createElement('i');
+   piece.className = className;
+   piece.style.left = x + 'px';
+   piece.style.top = y + 'px';
+   effects.append(piece);
+   return piece;
+ }
+ function burst(x, y) {
+   const colors = ['#ffc634','#d52c52','#3185cf','#29966d','#a454cb'];
+   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   for (let i = 0; i < 20; i++) {
+     const angle = (i + Math.random()) * Math.PI / 10;
+     const radius = reduced ? 14 : 28 + Math.random() * 43;
+     const dx = Math.cos(angle) * radius;
+     const dy = Math.sin(angle) * radius;
+     const bit = particle('gift-confetti', x, y);
+     bit.style.background = colors[i % colors.length];
+     const outward = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + i * 31 + 'deg)';
+     bit.animate([
+       {transform: reduced ? outward : 'scale(.5)'},
+       {transform: outward, opacity:1, offset:.55},
+       {transform: reduced ? outward : 'translate(' + dx * 1.2 + 'px,' + (dy + 20) + 'px) rotate(' + i * 47 + 'deg)', opacity:0}
+     ], {duration: reduced ? 240 : 540 + Math.random() * 140, easing:'ease-out'}).onfinish = () => bit.remove();
+   }
+ }
  function wiggle() {
-   active = grid.children[Math.floor(Math.random() * grid.children.length)];
+   active = gifts[Math.floor(Math.random() * gifts.length)];
    const gift = active;
    gift.classList.add('moving');
    deadline = performance.now() + 850 + 300;
@@ -248,7 +283,18 @@ function mountGifts(host, next) {
  }
  grid.onclick = event => {
    const gift = event.target.closest('button');
-   if (!gift || gift !== active || performance.now() > deadline) return;
+   if (score === 10) return;
+   const bounds = grid.getBoundingClientRect();
+   const box = gift?.getBoundingClientRect() ?? bounds;
+   const x = box.left + box.width / 2 - bounds.left;
+   const y = box.top + box.height / 2 - bounds.top;
+   if (!gift || gift !== active || performance.now() > deadline) {
+     const mark = particle('gift-miss', event.detail ? event.clientX - bounds.left : x, event.detail ? event.clientY - bounds.top : y);
+     mark.textContent = '×';
+     mark.animate([{opacity:1}, {opacity:1, offset:.6}, {opacity:0}], 400).onfinish = () => mark.remove();
+     return;
+   }
+   burst(x, y);
    active = null;
    scoreLabel.textContent = 'Score: ' + (++score);
    if (score === 10) {
