@@ -1,8 +1,15 @@
-import { accuracy, outline, size } from './flower.mjs';
+import { accuracy, outline, requiredCoverage, size } from './flower.mjs';
 
 export function drawFlower(container, onChange) {
-  container.innerHTML = '<canvas width="512" height="512" aria-label="Teken de grijze bloem over"></canvas><button type="button">Wis tekening</button>';
+  const rays = Array.from({length:8}, (_, i) => `<i style="--angle:${i * 45}deg"></i>`).join('');
+  container.innerHTML = `<div class="drawing-pad"><canvas width="512" height="512" aria-label="Teken de grijze bloem over"></canvas><span class="flower-check" role="img" aria-label="Bloem klaar" hidden>✓${rays}</span></div><button type="button">Wis tekening</button>`;
   const canvas = container.querySelector('canvas');
+  const check = container.querySelector('.flower-check');
+  // Cancel native panning only for gestures that start on the drawing surface.
+  const blockPan = event => { if (event.cancelable) event.preventDefault(); };
+  for (const type of ['touchstart','touchmove']) {
+    canvas.addEventListener(type, blockPan, {passive:false});
+  }
   const ctx = canvas.getContext('2d');
   const ink = new Set();
   let active = null;
@@ -11,8 +18,9 @@ export function drawFlower(container, onChange) {
   ctx.lineJoin = ctx.lineCap = 'round';
   function update() {
     const cells = Array.from(ink);
-    const score = accuracy(cells);
-    onChange(score, cells);
+    const complete = accuracy(cells) >= requiredCoverage;
+    check.hidden = !complete;
+    onChange(complete, cells);
   }
   function reset() {
     ink.clear();

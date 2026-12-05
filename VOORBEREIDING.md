@@ -29,7 +29,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 
 Bij de eerste vraag vullen ze hun straatnaam **Leukerhof** in. Een huisnummer mag erbij. Na **MIJTER** vinden ze Timors code **27**.
 Bij de formulefontein hoort **15** bij de witte 8. Daarna zoeken ze **LENSOZO**
-en voeren **OZOSNEL** in. Vervolgens zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van opa’s horloge vinden ze daarna **DIGIPIET**. Vanaf 80% bij de bloem opent de pakjesradar.
+en voeren **OZOSNEL** in. Vervolgens zoeken ze in Minecraft naar de letter **S**. In het telefoonboek van opa’s horloge vinden ze daarna **DIGIPIET**. Vanaf 90% bij de bloem opent de pakjesradar.
 
 De pakjesradar opent camera 05. De eerste tik zet het beeld aan. Na elke drie volgende tikken op de foto wordt de foto scherper en kleurrijker. Na dertien tikken zoeken ze de schoen op de foto.
 

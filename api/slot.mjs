@@ -1,4 +1,4 @@
-import { accuracy } from '../public/flower.mjs';
+import { accuracy, requiredCoverage } from '../public/flower.mjs';
 
 function reply(body, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -31,7 +31,7 @@ export default {
     if (!Number.isInteger(step) || step === 1 || step < 0 || step > answers.length || (step < answers.length && (typeof answer !== 'string' || (step !== 0 && answer.length > 100)))) {
       return reply({ error: 'Dit slot bestaat niet.' }, 400);
     }
-    if (step === answers.length && accuracy(body.drawing) < 80) return reply({error:'Trek nog iets meer van de bloem over.'}, 422);
+    if (step === answers.length && accuracy(body.drawing) < requiredCoverage) return reply({error:'Trek nog iets meer van de bloem over.'}, 422);
     if (step < answers.length && !(step === 0 ? containsStreet(answer, answers[0]) : normalize(answer) === answers[step])) {
       return reply({ error: 'Het slot blijft dicht. Probeer nog eens of pak de hint erbij.' }, 422);
     }
