@@ -12,7 +12,6 @@ function button(host, text, className) {
 }
 export function recordVoice(host, next) {
   const record = button(host, '🎙 Opnemen', 'record');
-  const again = button(host, 'Overnieuw', 'voice-small');
   const status = document.createElement('p');
   status.setAttribute('role','status');
   host.append(status);
@@ -25,13 +24,14 @@ export function recordVoice(host, next) {
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
   }
-  function idle(message) {
+  function idle(message = '') {
     status.textContent = message;
-    record.disabled = saved;
+    record.disabled = false;
+    record.classList.toggle('verified', saved);
     record.hidden = false;
-    again.hidden = !saved;
     proceed.hidden = !saved;
-    record.textContent = saved ? '✓ Opgenomen' : '🎙 Opnemen';
+    record.textContent = saved ? 'Verificatie gelukt' : '🎙 Opnemen';
+    record.setAttribute('aria-label', saved ? 'Verificatie gelukt. Tik om opnieuw op te nemen.' : 'Opnemen');
   }
   async function start() {
     if (recorder?.state === 'recording') {
@@ -40,7 +40,8 @@ export function recordVoice(host, next) {
       return;
     }
     record.disabled = true;
-    record.hidden = again.hidden = proceed.hidden = true;
+    record.hidden = proceed.hidden = true;
+    record.classList.remove('verified');
     status.textContent = 'Microfoon openen…';
     try {
       stream = await navigator.mediaDevices.getUserMedia({audio:true});
@@ -59,7 +60,7 @@ export function recordVoice(host, next) {
           try {
             localStorage.setItem(key,reader.result);
             saved = true;
-            idle('Stem opgeslagen op dit apparaat.');
+            idle();
           } catch { idle('Opslaan lukt niet. Controleer de vrije ruimte en probeer opnieuw.'); }
         };
         reader.onerror = () => idle('De opname kon niet worden gelezen.');
@@ -69,15 +70,16 @@ export function recordVoice(host, next) {
       status.textContent = 'Ik luister…';
       record.hidden = record.disabled = false;
       record.textContent = '■ Stop opname';
+      record.setAttribute('aria-label', 'Stop opname');
       timer = setTimeout(() => { if (recorder.state === 'recording') record.click(); }, 6000);
     } catch {
       release();
       if (active) idle('De microfoon opent niet. Geef deze site toegang tot je microfoon en probeer opnieuw.');
     }
   }
-  record.onclick = again.onclick = start;
+  record.onclick = start;
   proceed.onclick = next;
-  idle(saved ? 'Stem opgeslagen op dit apparaat.' : '');
+  idle();
   return () => {
     active = false;
     if (recorder?.state === 'recording') recorder.stop();
