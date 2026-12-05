@@ -300,20 +300,35 @@ function mountGifts(host, next) {
  }
  function burst(x, y) {
    const colors = ['#ffc634','#d52c52','#3185cf','#29966d','#a454cb'];
-   const spread = Math.min(540, Math.min(innerWidth, innerHeight) * .85);
+   const launchHeight = Math.min(290, Math.max(75, y * .82));
    for (let i = 0; i < 54; i++) {
-     const angle = (i + Math.random()) * 2 * Math.PI / 54;
-     const radius = spread * (.28 + Math.random() * .72);
-     const dx = Math.cos(angle) * radius;
-     const dy = Math.sin(angle) * radius - spread * .25;
-     const spin = 160 + Math.random() * 440;
+     const angle = (Math.random() - .5) * 1.65;
+     const height = launchHeight * (.5 + Math.random() * .5) * Math.cos(angle);
+     const sideways = height * Math.tan(angle) * 1.4;
+     const rise = .38 + Math.random() * .18;
+     const fall = 1.6 + Math.random() * .9;
+     const drop = Math.min(innerHeight * .72, 380) * (.65 + Math.random() * .35);
+     const sway = 9 + Math.random() * 18;
+     const phase = Math.random() * 2 * Math.PI;
+     const spin = (Math.random() - .5) * 640;
+     const frames = [];
+     for (let k = 0; k <= 48; k++) {
+       const t = (rise + fall) * k / 48;
+       const up = Math.min(1, t / rise);
+       const down = Math.max(0, (t - rise) / fall);
+       const arc = up * (2 - up);
+       const drift = sway * down * Math.sin(phase + 10 * down);
+       const dx = sideways * (arc + .25 * down) + drift;
+       const dy = -height * arc + drop * down * down * (2 - down);
+       const flip = .2 + .8 * Math.abs(Math.cos(t * 7 + phase));
+       frames.push({
+         transform:`translate(${dx}px,${dy}px) rotate(${spin * t}deg) scaleY(${flip})`,
+         opacity:Math.min(1, (1 - down) * 5)
+       });
+     }
      const bit = particle('gift-confetti', x, y);
      bit.style.background = colors[i % colors.length];
-     bit.animate([
-       {transform:'scale(.4)', opacity:1},
-       {transform:`translate(${dx}px,${dy}px) rotate(${spin}deg)`, opacity:1, offset:.55},
-       {transform:`translate(${dx * 1.24}px,${dy + spread * .55}px) rotate(${spin * 2}deg)`, opacity:0}
-     ], {duration:850 + Math.random() * 400, easing:'ease-out'}).onfinish = () => bit.remove();
+     bit.animate(frames, {duration:(rise + fall) * 1000}).onfinish = () => bit.remove();
    }
  }
  function wiggle() {
@@ -346,7 +361,7 @@ function mountGifts(host, next) {
    if (score === 10) {
      clearTimeout(timer);
      gift.classList.remove('moving');
-     timer = setTimeout(next, 1250);
+     timer = setTimeout(next, 3100);
    }
  };
  timer = setTimeout(wiggle, 800);
