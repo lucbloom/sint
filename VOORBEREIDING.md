@@ -18,7 +18,7 @@ De configuratie serveert public/index.html en voert api/slot.mjs uit als Node-fu
 ## Verstoppen
 
 1. Schrijf **OULRYH** op een brief en stop die in een rode envelop. Zet **Dahlia** op de envelop en leg die bij het startbriefje. De lettertabel op het scherm maakt daar **MIJTER** van.
-2. Plak een gouden briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na het letterslot verschijnt het koelkastrijm op het scherm.
+2. Plak een briefje met **Timor** erop aan de buitenkant van de koelkast. Schrijf binnenin de code **7777**. Na het letterslot verschijnt het koelkastrijm op het scherm.
 3. Leg bij de handdoeken een briefje met **LENSOZO**. Achterstevoren wordt dat **OZOSNEL**.
 4. Bouw een grote letter **S** van blokken in de Minecraft-wereld op de Switch.
 5. Zet een contact met de naam **KERSTMAN** in het telefoonboek van één van de horloges van de kinderen.
