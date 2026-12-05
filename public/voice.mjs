@@ -137,9 +137,48 @@ export function playVoice(host, recover) {
   const status = document.createElement('p');
   status.setAttribute('role','status');
   host.append(status);
+  let frame;
+  let decodedDuration = 0;
+  let attemptedDecode = false;
+  function paint() {
+    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : decodedDuration;
+    const fraction = audio.ended ? 1 : duration ? Math.min(1, audio.currentTime / duration) : 0;
+    speaker.style.setProperty('--played', (100 * fraction) + '%');
+  }
+  function tick() {
+    paint();
+    if (!audio.paused && !audio.ended) frame = requestAnimationFrame(tick);
+  }
+  // Some MediaRecorder clips omit the duration from their container metadata.
+  async function resolveDuration() {
+    paint();
+    if (Number.isFinite(audio.duration) || attemptedDecode) return;
+    attemptedDecode = true;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    let context;
+    try {
+      context = new AudioContext();
+      const bytes = await (await fetch(clip)).arrayBuffer();
+      decodedDuration = (await context.decodeAudioData(bytes)).duration;
+    } catch { /* Playback can still use duration updates from the media element. */ }
+    finally { if (context) await context.close().catch(() => {}); }
+  }
+  audio.onloadedmetadata = resolveDuration;
+  audio.ondurationchange = paint;
+  audio.onplaying = () => { cancelAnimationFrame(frame); tick(); };
+  audio.onpause = audio.onended = () => { cancelAnimationFrame(frame); paint(); };
   speaker.onclick = async () => {
-    try { if (audio.currentTime > 0) audio.currentTime = 0; await audio.play(); status.textContent = ''; }
-    catch { status.textContent = 'De opname kon niet worden afgespeeld.'; }
+    try {
+      if (audio.currentTime > 0) audio.currentTime = 0;
+      paint();
+      await audio.play();
+      status.textContent = '';
+    } catch { status.textContent = 'De opname kon niet worden afgespeeld.'; }
   };
-  return () => audio.pause();
+  return () => {
+    audio.onplaying = audio.onpause = audio.onended = audio.ondurationchange = audio.onloadedmetadata = null;
+    cancelAnimationFrame(frame);
+    audio.pause();
+  };
 }
