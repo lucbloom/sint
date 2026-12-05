@@ -112,11 +112,12 @@ const stages = [
  {title:'Een spoor van hoefjes', story:'De fontein spat van plezier! Zoek waar je na het douchen iets zachts pakt om je af te drogen. Daar ligt een briefje van Digipiet.', label:'Welke naam staat er verstopt op het briefje?', hint:'Wie hoor je op pakjesavond met zijn hoeven op het dak?'},
  {title:'Blokkenpost van Piet', story:'Piet heeft iets gebouwd! Open Minecraft op de Nintendo Switch en zoek de grote letter die hij van blokken heeft gemaakt.', label:'Welke letter heeft Piet achtergelaten?', hint:'Loop een stukje achteruit, zodat je alle blokken tegelijk kunt zien.'},
  {title:'Het horloge van opa', story:'Het horloge van opa bevat de volgende hint!', label:'Welke naam heeft Piet achtergelaten?', hint:'Kijk in zijn telefoonboek!'},
+ {title:'De blokletters van Digipiet', story:'Mijn blokletters zijn uit elkaar gevallen! <a href="/print/blokletters.pdf" target="_blank" rel="noopener">Open de puzzel en print de twee vellen</a>. Leg de kruisjes op elkaar en houd de vellen samen tegen het raam.', label:'Welk woord verschijnt er?', hint:'Houd beide vellen met de bedrukte kant naar je toe.'},
  {title:'Het bloemenstempel', story:'De pakjesradar mist zijn laatste stempel. Trek het grijze bloempje over met je vinger of muis.', flower:true, label:'Bloemenstempel', hint:'Je mag je vinger optillen en bij een ander blaadje verder tekenen.'},
  {title:'Betrapt!', story:'De pakjesradar heeft vannacht iets opgenomen. Tik op de foto om te ontdekken wie er was!', camera:true},
  {title:'Wie is de slimste piet?', story:'', speaker:true}
 ];
-const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎮','✦'],['gift','⌚','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
+const effects = [['gift','📖','✦'],['satellite','🛰️','✉'],['typing','⌨️','📄'],['safe','','✥'],['splash','⛲','💦'],['gift','🎮','✦'],['gift','⌚','✦'],['gift','🧩','✦'],['gift','🎨','✦'],['gift','🌸','✦']];
 // Prepare the selected puzzle offscreen, then insert the complete card in one operation.
 const template = document.getElementById('hunt');
 let root = document.importNode(template.content, true);
