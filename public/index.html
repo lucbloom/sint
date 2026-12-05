@@ -71,6 +71,10 @@ header{font:700 1.5rem Georgia,serif}
 .camera-frame::before,.camera-frame::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--noise,1)}
 .camera-frame::before{background:repeating-linear-gradient(0deg,#0007 0 1px,transparent 1px 3px,#fff2 3px 4px),var(--grain);animation:vhs-grain .18s steps(2) infinite}
 .camera-frame::after{height:16%;background:linear-gradient(transparent,#fff2 35%,#fff5 50%,#1118 54%,transparent 80%),repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 4px);animation:vhs-band 3.8s linear infinite}
+.camera-frame.off::before{background:var(--snow) repeat;image-rendering:pixelated;animation:snow .32s steps(1) infinite}
+.camera-frame.off::after,.camera-frame.off small{display:none}
+@keyframes snow{25%{background-position:17px 29px}50%{background-position:42px 7px}75%{background-position:3px 46px}}
+@media(prefers-reduced-motion:reduce){.camera-frame.off::before{animation:none}}
 .camera-frame.clear::before,.camera-frame.clear::after{display:none}
 @keyframes vhs-grain{to{background-position:0 0,17px 9px}}
 @keyframes vhs-band{from{top:-18%}to{top:102%}}
@@ -203,8 +207,8 @@ function openPage(index) {
 }
 function mountCamera(host) {
  host.insertAdjacentHTML('beforeend', `
-   <div class="camera-controls"><output aria-live="polite">Laden…</output></div>
-   <button type="button" class="camera-frame" aria-label="Tik om de nachtopname scherper te maken" disabled><canvas width="864" height="1152"></canvas><small>● CAM 05 · 02:13</small></button>
+   <div class="camera-controls"><output aria-live="polite">Tik om de camera aan te zetten.</output></div>
+   <button type="button" class="camera-frame off" aria-label="Zet camera 05 aan"><canvas width="864" height="1152"></canvas><small>● CAM 05 · 02:13</small></button>
    <p class="camera-clue" hidden>Betrapt! In welke schoen stopt Piet iets? Zoek die schoen en kijk erin.</p><button type="button" class="camera-next" hidden>De laatste vraag</button>`);
  const next = host.querySelector('.camera-next');
  next.onclick = () => openPage(step + 1);
@@ -221,11 +225,21 @@ function mountCamera(host) {
    grainCtx.fillRect(Math.random()*64, Math.random()*48, 1 + Math.random()*3, 1);
  }
  frame.style.setProperty('--grain','url(' + grain.toDataURL() + ')');
+ const snow = grainCtx.createImageData(grain.width, grain.height);
+ for (let i = 0; i < snow.data.length; i += 4) {
+   const value = Math.floor(Math.random() * 256);
+   snow.data[i] = snow.data[i+1] = snow.data[i+2] = value;
+   snow.data[i+3] = 255;
+ }
+ grainCtx.putImageData(snow, 0, 0);
+ frame.style.setProperty('--snow','url(' + grain.toDataURL() + ')');
  const sample = document.createElement('canvas');
  const image = new Image();
  const widths = [9, 20, 52, 140, canvas.width];
  const last = 3 * (widths.length - 1);
  let taps = 0;
+ let powered = false;
+ let failed = false;
  function paint() {
    const level = Math.floor(taps / 3);
    sample.width = widths[level];
@@ -250,20 +264,30 @@ function mountCamera(host) {
    }
  }
  const source = '/camera/nachtopname.webp';
+ function switchOn() {
+   frame.classList.remove('off');
+   frame.setAttribute('aria-label','Tik om de nachtopname scherper te maken');
+   frame.disabled = false;
+   update();
+ }
  frame.onclick = () => {
-   if (!image.naturalWidth) {
-     frame.disabled = true;
-     status.textContent = 'Laden…';
-     image.src = source;
+   if (!powered || failed) {
+     powered = true;
+     if (failed || !image.naturalWidth) {
+       frame.disabled = true;
+       status.textContent = 'Laden…';
+       if (failed) { failed = false; image.src = source; }
+     } else switchOn();
      return;
    }
    if (taps < last) { taps++; update(); }
  };
- image.onload = () => { frame.setAttribute('aria-label','Tik om de nachtopname scherper te maken'); update(); frame.disabled = false; };
+ image.onload = () => { if (powered) switchOn(); };
  image.onerror = () => {
-   status.textContent = 'Tik op de foto om opnieuw te laden.';
+   failed = true;
+   status.textContent = 'Tik om de camera opnieuw te laden.';
    frame.disabled = false;
-   frame.setAttribute('aria-label','Foto opnieuw laden');
+   frame.setAttribute('aria-label','Camera opnieuw laden');
  };
  image.src = source;
 }
